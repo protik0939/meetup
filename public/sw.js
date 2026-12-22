@@ -152,6 +152,67 @@ self.addEventListener("sync", (event) => {
   }
 });
 
+// Proactive whole-webapp offline caching triggered while user is online
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "MEETUP_PREFETCH_ROUTES" && Array.isArray(event.data.urls)) {
+    const urls = event.data.urls.filter(
+      (u) => typeof u === "string" && u.startsWith("/"),
+    );
+
+    const notifyClients = async (payload) => {
+      const clients = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      for (const client of clients) {
+        client.postMessage(payload);
+      }
+    };
+
+    event.waitUntil(
+      caches.open(PAGE_CACHE).then(async (cache) => {
+        const total = urls.length;
+        let completed = 0;
+        await notifyClients({
+          type: "MEETUP_PREFETCH_PROGRESS",
+          completed: 0,
+          total,
+          done: false,
+        });
+
+        const batchSize = 3;
+        for (let i = 0; i < urls.length; i += batchSize) {
+          const batch = urls.slice(i, i + batchSize);
+          await Promise.allSettled(
+            batch.map(async (url) => {
+              try {
+                const req = new Request(url, {
+                  method: "GET",
+                  credentials: "include",
+                });
+                const res = await fetch(req);
+                if (res && res.ok) {
+                  await cache.put(req, res.clone());
+                }
+              } catch {
+                // Ignore individual route prefetch errors
+              } finally {
+                completed += 1;
+              }
+            }),
+          );
+          await notifyClients({
+            type: "MEETUP_PREFETCH_PROGRESS",
+            completed,
+            total,
+            done: completed >= total,
+          });
+        }
+      }),
+    );
+  }
+});
+
 // ==========================================
 // Web Push Notifications
 // ==========================================

@@ -192,7 +192,15 @@ export function ShoppingClient({
     setDeletedIds((prev) => ({ ...prev, [itemId]: true }));
     setBusyItemIds((prev) => ({ ...prev, [itemId]: true }));
 
-    const res = await deleteShoppingItemAction(eventId, itemId);
+    const res = await runOfflineCapableAction({
+      onlineAction: () => deleteShoppingItemAction(eventId, itemId),
+      offline: {
+        type: "shopping.delete",
+        eventId,
+        payload: { itemId },
+        label: "Delete shopping item",
+      },
+    });
 
     setBusyItemIds((prev) => {
       const next = { ...prev };
@@ -210,8 +218,12 @@ export function ShoppingClient({
       return;
     }
 
-    toast.success("Shopping item removed");
-    router.refresh();
+    toast.success(
+      res.queuedOffline
+        ? "Item removal saved offline — will sync when online."
+        : "Shopping item removed",
+    );
+    if (!res.queuedOffline) router.refresh();
   }
 
   return (

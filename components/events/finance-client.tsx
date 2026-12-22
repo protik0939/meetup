@@ -309,7 +309,15 @@ export function FinanceClient({
     setDeletedExpenseIds((s) => ({ ...s, [expenseId]: true }));
     setBusyExpenseIds((s) => ({ ...s, [expenseId]: true }));
 
-    const res = await deleteExpenseAction(eventId, expenseId);
+    const res = await runOfflineCapableAction({
+      onlineAction: () => deleteExpenseAction(eventId, expenseId),
+      offline: {
+        type: "expense.delete",
+        eventId,
+        payload: { expenseId },
+        label: "Delete expense",
+      },
+    });
 
     setBusyExpenseIds((s) => {
       const next = { ...s };
@@ -326,8 +334,12 @@ export function FinanceClient({
       toast.error(res.error);
       return;
     }
-    toast.success("Expense removed");
-    router.refresh();
+    toast.success(
+      res.queuedOffline
+        ? "Expense deletion saved offline — will sync when online."
+        : "Expense removed",
+    );
+    if (!res.queuedOffline) router.refresh();
   }
 
   return (

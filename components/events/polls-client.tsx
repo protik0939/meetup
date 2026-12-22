@@ -149,26 +149,39 @@ export function PollsClient({
       return;
     }
     setCreating(true);
-    const res = await createPollAction(eventId, {
+    const payload = {
       question,
       description,
       allowMultiple,
       closesAt: closesAt || undefined,
       options: cleanOptions,
+    };
+    const res = await runOfflineCapableAction({
+      onlineAction: () => createPollAction(eventId, payload),
+      offline: {
+        type: "poll.create",
+        eventId,
+        payload,
+        label: `Create poll "${question}"`,
+      },
     });
     setCreating(false);
     if (!res.ok) {
       toast.error(res.error);
       return;
     }
-    toast.success("Poll published");
+    toast.success(
+      res.queuedOffline
+        ? "Poll saved offline — will publish when back online."
+        : "Poll published",
+    );
     setModalOpen(false);
     setQuestion("");
     setDescription("");
     setAllowMultiple(false);
     setClosesAt("");
     setOptions(["", ""]);
-    router.refresh();
+    if (!res.queuedOffline) router.refresh();
   }
 
   async function handleToggleClose(poll: PollRecord) {

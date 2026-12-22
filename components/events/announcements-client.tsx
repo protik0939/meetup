@@ -188,7 +188,15 @@ export function AnnouncementsClient({
     setDeletedIds((prev) => ({ ...prev, [id]: true }));
     setBusyIds((prev) => ({ ...prev, [id]: true }));
 
-    const res = await deleteAnnouncementAction(eventId, id);
+    const res = await runOfflineCapableAction({
+      onlineAction: () => deleteAnnouncementAction(eventId, id),
+      offline: {
+        type: "announcement.delete",
+        eventId,
+        payload: { announcementId: id },
+        label: "Delete announcement",
+      },
+    });
 
     setBusyIds((prev) => {
       const next = { ...prev };
@@ -205,8 +213,12 @@ export function AnnouncementsClient({
       toast.error(res.error);
       return;
     }
-    toast.success("Announcement deleted");
-    router.refresh();
+    toast.success(
+      res.queuedOffline
+        ? "Deletion saved offline — will sync when online."
+        : "Announcement deleted",
+    );
+    if (!res.queuedOffline) router.refresh();
   }
 
   return (

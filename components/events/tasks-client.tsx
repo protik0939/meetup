@@ -180,7 +180,15 @@ export function TasksClient({
     setDeletedIds((prev) => ({ ...prev, [taskId]: true }));
     setBusyTaskIds((prev) => ({ ...prev, [taskId]: true }));
 
-    const res = await deleteTaskAction(eventId, taskId);
+    const res = await runOfflineCapableAction({
+      onlineAction: () => deleteTaskAction(eventId, taskId),
+      offline: {
+        type: "task.delete",
+        eventId,
+        payload: { taskId },
+        label: "Delete task",
+      },
+    });
 
     setBusyTaskIds((prev) => {
       const next = { ...prev };
@@ -199,8 +207,12 @@ export function TasksClient({
       return;
     }
 
-    toast.success("Task deleted");
-    router.refresh();
+    toast.success(
+      res.queuedOffline
+        ? "Task deletion saved offline — will sync when online."
+        : "Task deleted",
+    );
+    if (!res.queuedOffline) router.refresh();
   }
 
   return (

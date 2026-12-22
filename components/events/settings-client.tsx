@@ -17,6 +17,7 @@ import {
   createEventReminderAction,
   deleteEventReminderAction,
 } from "@/lib/actions/reminders";
+import { runOfflineCapableAction } from "@/lib/offline-queue";
 import { CURRENCIES, MODULE_DEFINITIONS } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -194,8 +195,9 @@ export function EventSettingsClient({
 
   async function handleSaveEvent(e: React.FormEvent) {
     e.preventDefault();
+    if (savingEvent) return;
     setSavingEvent(true);
-    const res = await updateEventAction(event.id, {
+    const payload = {
       title,
       description,
       customCategoryName,
@@ -209,14 +211,27 @@ export function EventSettingsClient({
       currency,
       status,
       visibility,
+    };
+    const res = await runOfflineCapableAction({
+      onlineAction: () => updateEventAction(event.id, payload),
+      offline: {
+        type: "event.update",
+        eventId: event.id,
+        payload,
+        label: `Update event "${title}"`,
+      },
     });
     setSavingEvent(false);
     if (!res.ok) {
       toast.error(res.error);
       return;
     }
-    toast.success("Event details saved");
-    router.refresh();
+    toast.success(
+      res.queuedOffline
+        ? "Event changes saved offline — will sync when online."
+        : "Event details saved",
+    );
+    if (!res.queuedOffline) router.refresh();
   }
 
   async function handleToggleModule(key: ModuleKey, next: boolean) {
