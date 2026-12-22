@@ -1,0 +1,125 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { ShieldAlert } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import {
+  getEventMembership,
+  hasEventPermission,
+  isSuperAdmin,
+  requireSession,
+} from "@/lib/permissions";
+import { MODULE_DEFINITIONS } from "@/lib/constants";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { WorkspaceShell } from "@/components/events/workspace-shell";
+
+async function WorkspaceLayoutInner({
+  params,
+  children,
+}: {
+  params: Promise<{ eventId: string }>;
+  children: React.ReactNode;
+}) {
+  const { eventId } = await params;
+  const session = await requireSession(`/login?next=/events/${eventId}`);
+
+  const [event, member] = await Promise.all([
+    prisma.event.findUnique({
+      where: { id: eventId },
+      include: {
+        category: true,
+        modules: {
+          orderBy: { order: "asc" },
+        },
+      },
+    }),
+    getEventMembership(eventId, session.user.id, isSuperAdmin(session.user)),
+  ]);
+
+  if (!event || !member) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#0b0c0f] px-4">
+        <Card className="w-full max-w-md bg-[#13151b]">
+          <CardContent className="flex flex-col items-center p-8 text-center">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/15 text-red-400">
+              <ShieldAlert className="h-6 w-6" />
+            </div>
+            <h1 className="text-lg font-semibold text-white">
+              Workspace Access Denied
+            </h1>
+            <p className="mt-2 text-sm text-zinc-400">
+              This event does not exist or your account is not a member of this
+              workspace. Ask an event organizer for an invitation link.
+            </p>
+            <Button className="mt-6" asChild>
+              <Link href="/dashboard">Return to Dashboard</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const enabledModules =
+    event.modules.length > 0
+      ? event.modules.filter((m) => m.enabled).map((m) => m.moduleKey)
+      : MODULE_DEFINITIONS.map((m) => m.key);
+
+  const unreadAnnouncements = enabledModules.includes("ANNOUNCEMENTS")
+    ? await prisma.announcement.count({
+        where: {
+          eventId,
+          reads: {
+            none: {
+              userId: session.user.id,
+            },
+          },
+        },
+      })
+    : 0;
+
+  const canAccessSettings =
+    hasEventPermission(member, "event.update") ||
+    hasEventPermission(member, "modules.manage") ||
+    hasEventPermission(member, "event.delete");
+
+  return (
+    <WorkspaceShell
+      event={{
+        id: event.id,
+        title: event.title,
+        categoryName:
+          event.customCategoryName || event.category?.name || "Custom Event",
+        categoryIcon: event.category?.icon || "Sparkles",
+        status: event.status,
+      }}
+      user={session.user}
+      role={member.role}
+      enabledModules={enabledModules}
+      canAccessSettings={canAccessSettings}
+      unreadAnnouncements={unreadAnnouncements}
+    >
+      {children}
+    </WorkspaceShell>
+  );
+}
+
+export default function EventWorkspaceLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#0b0c0f] text-sm text-zinc-400">
+          Loading event workspace...
+        </div>
+      }
+    >
+      <WorkspaceLayoutInner params={params}>{children}</WorkspaceLayoutInner>
+    </Suspense>
+  );
+}

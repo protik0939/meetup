@@ -1,0 +1,620 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EventStatus {
+  DRAFT
+  PLANNING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum SystemRole {
+  USER
+  SUPER_ADMIN
+}
+
+enum EventRoleType {
+  OWNER
+  ADMIN
+  MANAGER
+  MEMBER
+}
+
+enum RsvpStatus {
+  PENDING
+  GOING
+  MAYBE
+  NOT_GOING
+}
+
+enum ModuleKey {
+  DASHBOARD
+  MEMBERS
+  FINANCE
+  TASKS
+  SHOPPING
+  POLLS
+  ANNOUNCEMENTS
+  ACTIVITY
+}
+
+enum CustomFieldType {
+  TEXT
+  NUMBER
+  DATE
+  BOOLEAN
+  URL
+  TEXTAREA
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ExpenseSplitType {
+  EQUAL
+  CUSTOM
+  NONE
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum AnnouncementPriority {
+  NORMAL
+  IMPORTANT
+  URGENT
+}
+
+enum NotificationType {
+  EVENT_REMINDER
+  TASK_DUE
+  POLL_CLOSING
+  ANNOUNCEMENT
+  PAYMENT
+  SYSTEM
+}
+
+// ==========================================
+// Better Auth Core Models
+// ==========================================
+
+model User {
+  id               String     @id
+  name             String
+  email            String     @unique
+  emailVerified    Boolean    @default(false)
+  image            String?
+  imagePublicId    String?
+  phone            String?
+  dateOfBirth      DateTime?
+  bloodGroup       String?
+  presentAddress   String?
+  permanentAddress String?
+  emergencyContact String?
+  bio              String?
+  role             SystemRole @default(USER)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+
+  // Platform relations
+  ownedEvents           Event[]            @relation("EventOwner")
+  createdCategories     EventCategory[]    @relation("CategoryCreator")
+  memberships           EventMember[]      @relation("MemberUser")
+  invitedMembers        EventMember[]      @relation("MemberInviter")
+  createdInvitations    Invitation[]       @relation("InvitationCreator")
+  payments              Payment[]          @relation("PaymentUser")
+  verifiedPayments      Payment[]          @relation("PaymentVerifier")
+  expensesPaid          Expense[]          @relation("ExpensePayer")
+  assignedTasks         Task[]             @relation("TaskAssignee")
+  createdTasks          Task[]             @relation("TaskCreator")
+  assignedShoppingItems ShoppingItem[]     @relation("ShoppingAssignee")
+  createdShoppingItems  ShoppingItem[]     @relation("ShoppingCreator")
+  createdPolls          Poll[]             @relation("PollCreator")
+  pollVotes             PollVote[]
+  announcements         Announcement[]     @relation("AnnouncementAuthor")
+  announcementReads     AnnouncementRead[]
+  activityLogs          ActivityLog[]      @relation("ActivityActor")
+  pushSubscriptions     PushSubscription[]
+  notifications         Notification[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ==========================================
+// Event Platform Core Models
+// ==========================================
+
+model EventCategory {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  icon           String   @default("Sparkles")
+  description    String?
+  isSystem       Boolean  @default(false)
+  defaultModules Json     @default("[]")
+  createdById    String?
+  createdBy      User?    @relation("CategoryCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  events         Event[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isSystem])
+  @@map("event_category")
+}
+
+model Event {
+  id                 String        @id @default(cuid())
+  slug               String        @unique
+  title              String
+  description        String?
+  categoryId         String?
+  category           EventCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  customCategoryName String?
+  coverImage         String?
+  coverImagePublicId String?
+  startDate          DateTime
+  endDate            DateTime?
+  location           String?
+  locationUrl        String?
+  budget             Float         @default(0)
+  currency           String        @default("USD")
+  status             EventStatus   @default(PLANNING)
+  settings           Json          @default("{}")
+  ownerId            String
+  owner              User          @relation("EventOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  members            EventMember[]
+  roles              EventRole[]
+  invitations        Invitation[]
+  modules            EventModule[]
+  customFields       EventCustomField[]
+  payments           Payment[]
+  expenses           Expense[]
+  tasks              Task[]
+  shoppingItems      ShoppingItem[]
+  polls              Poll[]
+  announcements      Announcement[]
+  activityLogs       ActivityLog[]
+  notifications      Notification[]
+
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([ownerId])
+  @@index([categoryId])
+  @@index([startDate])
+  @@index([status])
+  @@map("event")
+}
+
+model Permission {
+  id          String      @id @default(cuid())
+  key         String      @unique
+  module      ModuleKey
+  description String
+  roles       EventRole[] @relation("RolePermissions")
+  createdAt   DateTime    @default(now())
+
+  @@index([module])
+  @@map("permission")
+}
+
+model EventRole {
+  id          String        @id @default(cuid())
+  eventId     String
+  event       Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String
+  baseRole    EventRoleType @default(MEMBER)
+  description String?
+  isSystem    Boolean       @default(false)
+  permissions Permission[]  @relation("RolePermissions")
+  members     EventMember[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([eventId, slug])
+  @@index([eventId])
+  @@map("event_role")
+}
+
+model EventMember {
+  id           String        @id @default(cuid())
+  eventId      String
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User          @relation("MemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  role         EventRoleType @default(MEMBER)
+  customRoleId String?
+  customRole   EventRole?    @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
+  permissions  String[]      @default([])
+  rsvpStatus   RsvpStatus    @default(GOING)
+  nickname     String?
+  notes        String?
+  invitedById  String?
+  invitedBy    User?         @relation("MemberInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+  invitationId String?
+  invitation   Invitation?   @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+  payments     Payment[]
+  joinedAt     DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([eventId, userId])
+  @@index([eventId])
+  @@index([userId])
+  @@index([role])
+  @@map("event_member")
+}
+
+model Invitation {
+  id          String        @id @default(cuid())
+  eventId     String
+  event       Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  token       String        @unique
+  email       String?
+  role        EventRoleType @default(MEMBER)
+  permissions String[]      @default([])
+  note        String?
+  createdById String
+  createdBy   User          @relation("InvitationCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  maxUses     Int?
+  usesCount   Int           @default(0)
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  members     EventMember[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([eventId])
+  @@index([token])
+  @@index([createdById])
+  @@map("invitation")
+}
+
+model EventModule {
+  id        String    @id @default(cuid())
+  eventId   String
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  moduleKey ModuleKey
+  enabled   Boolean   @default(true)
+  config    Json      @default("{}")
+  order     Int       @default(0)
+  updatedAt DateTime  @updatedAt
+
+  @@unique([eventId, moduleKey])
+  @@index([eventId])
+  @@map("event_module")
+}
+
+model EventCustomField {
+  id        String          @id @default(cuid())
+  eventId   String
+  event     Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  label     String
+  fieldKey  String
+  fieldType CustomFieldType @default(TEXT)
+  value     String          @default("")
+  section   String          @default("General")
+  order     Int             @default(0)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([eventId, fieldKey])
+  @@index([eventId])
+  @@map("event_custom_field")
+}
+
+// ==========================================
+// Reusable Event Modules
+// ==========================================
+
+model Payment {
+  id              String        @id @default(cuid())
+  eventId         String
+  event           Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  memberId        String
+  member          EventMember   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User          @relation("PaymentUser", fields: [userId], references: [id], onDelete: Cascade)
+  amount          Float
+  currency        String        @default("USD")
+  method          String        @default("Bank Transfer")
+  reference       String?
+  notes           String?
+  receiptUrl      String?
+  receiptPublicId String?
+  status          PaymentStatus @default(PENDING)
+  verifiedById    String?
+  verifiedBy      User?         @relation("PaymentVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  verifiedAt      DateTime?
+  rejectionReason String?
+  paidAt          DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([eventId])
+  @@index([userId])
+  @@index([status])
+  @@map("payment")
+}
+
+model Expense {
+  id              String           @id @default(cuid())
+  eventId         String
+  event           Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  category        String           @default("General")
+  amount          Float
+  currency        String           @default("USD")
+  paidById        String?
+  paidBy          User?            @relation("ExpensePayer", fields: [paidById], references: [id], onDelete: SetNull)
+  splitType       ExpenseSplitType @default(EQUAL)
+  receiptUrl      String?
+  receiptPublicId String?
+  incurredAt      DateTime         @default(now())
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([eventId])
+  @@index([category])
+  @@map("expense")
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  eventId     String
+  event       Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  status      TaskStatus   @default(TODO)
+  priority    TaskPriority @default(MEDIUM)
+  dueDate     DateTime?
+  assigneeId  String?
+  assignee    User?        @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdById String
+  createdBy   User         @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  order       Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([eventId])
+  @@index([assigneeId])
+  @@index([status])
+  @@map("task")
+}
+
+model ShoppingItem {
+  id            String    @id @default(cuid())
+  eventId       String
+  event         Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name          String
+  category      String    @default("Supplies")
+  quantity      Float     @default(1)
+  unit          String    @default("pcs")
+  estimatedCost Float     @default(0)
+  actualCost    Float?
+  purchased     Boolean   @default(false)
+  purchasedAt   DateTime?
+  assignedToId  String?
+  assignedTo    User?     @relation("ShoppingAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById   String
+  createdBy     User      @relation("ShoppingCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([eventId])
+  @@index([assignedToId])
+  @@index([purchased])
+  @@map("shopping_item")
+}
+
+model Poll {
+  id            String       @id @default(cuid())
+  eventId       String
+  event         Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  question      String
+  description   String?
+  allowMultiple Boolean      @default(false)
+  isClosed      Boolean      @default(false)
+  closesAt      DateTime?
+  createdById   String
+  createdBy     User         @relation("PollCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  options       PollOption[]
+  votes         PollVote[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([eventId])
+  @@map("poll")
+}
+
+model PollOption {
+  id     String     @id @default(cuid())
+  pollId String
+  poll   Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  label  String
+  order  Int        @default(0)
+  votes  PollVote[]
+
+  @@index([pollId])
+  @@map("poll_option")
+}
+
+model PollVote {
+  id        String     @id @default(cuid())
+  pollId    String
+  poll      Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  optionId  String
+  option    PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+
+  @@unique([pollId, optionId, userId])
+  @@index([pollId])
+  @@index([userId])
+  @@map("poll_vote")
+}
+
+model Announcement {
+  id        String               @id @default(cuid())
+  eventId   String
+  event     Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  isPinned  Boolean              @default(false)
+  priority  AnnouncementPriority @default(NORMAL)
+  authorId  String
+  author    User                 @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  reads     AnnouncementRead[]
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  @@index([eventId])
+  @@index([isPinned])
+  @@map("announcement")
+}
+
+model AnnouncementRead {
+  id             String       @id @default(cuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt         DateTime     @default(now())
+
+  @@unique([announcementId, userId])
+  @@index([userId])
+  @@map("announcement_read")
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  actorId    String?
+  actor      User?    @relation("ActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([eventId, createdAt])
+  @@index([actorId])
+  @@map("activity_log")
+}
+
+// ==========================================
+// Push Notifications & Cron Reminders
+// ==========================================
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("push_subscription")
+}
+
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId    String?
+  event      Event?           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  type       NotificationType @default(SYSTEM)
+  title      String
+  body       String
+  url        String           @default("/dashboard")
+  dedupeKey  String?          @unique
+  readAt     DateTime?
+  pushSentAt DateTime?
+  createdAt  DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([pushSentAt])
+  @@map("notification")
+}

@@ -1,0 +1,634 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  createCustomFieldAction,
+  deleteCustomFieldAction,
+  deleteEventAction,
+  toggleEventModuleAction,
+  updateCustomFieldAction,
+  updateEventAction,
+} from "@/lib/actions/events";
+import { CURRENCIES, MODULE_DEFINITIONS } from "@/lib/constants";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { DynamicIcon } from "@/components/shared/category-icon";
+import { ImageUpload } from "@/components/shared/image-upload";
+import type {
+  CustomFieldType,
+  EventStatus,
+  ModuleKey,
+} from "@/generated/prisma/client";
+
+export interface CustomFieldRecord {
+  id: string;
+  label: string;
+  fieldType: CustomFieldType;
+  value: string;
+  section: string;
+}
+
+export function EventSettingsClient({
+  event,
+  enabledModules,
+  customFields,
+  canUpdateEvent,
+  canManageModules,
+  canDeleteEvent,
+}: {
+  event: {
+    id: string;
+    title: string;
+    description: string;
+    customCategoryName: string;
+    coverImage: string;
+    coverImagePublicId: string;
+    startDate: string;
+    endDate: string;
+    location: string;
+    locationUrl: string;
+    budget: number;
+    currency: string;
+    status: EventStatus;
+  };
+  enabledModules: ModuleKey[];
+  customFields: CustomFieldRecord[];
+  canUpdateEvent: boolean;
+  canManageModules: boolean;
+  canDeleteEvent: boolean;
+}) {
+  const router = useRouter();
+
+  // General Details Form
+  const [title, setTitle] = React.useState(event.title);
+  const [description, setDescription] = React.useState(event.description);
+  const [customCategoryName, setCustomCategoryName] = React.useState(
+    event.customCategoryName,
+  );
+  const [coverImage, setCoverImage] = React.useState(event.coverImage);
+  const [coverImagePublicId, setCoverImagePublicId] = React.useState(
+    event.coverImagePublicId,
+  );
+  const [startDate, setStartDate] = React.useState(
+    event.startDate.slice(0, 16),
+  );
+  const [endDate, setEndDate] = React.useState(
+    event.endDate ? event.endDate.slice(0, 16) : "",
+  );
+  const [location, setLocation] = React.useState(event.location);
+  const [locationUrl, setLocationUrl] = React.useState(event.locationUrl);
+  const [budget, setBudget] = React.useState(String(event.budget));
+  const [currency, setCurrency] = React.useState(event.currency);
+  const [status, setStatus] = React.useState<EventStatus>(event.status);
+  const [savingEvent, setSavingEvent] = React.useState(false);
+
+  // Custom Fields Drafts (per-field edits merged with server props)
+  const [fieldEdits, setFieldEdits] = React.useState<
+    Record<string, Partial<CustomFieldRecord>>
+  >({});
+  const [newLabel, setNewLabel] = React.useState("");
+  const [newSection, setNewSection] = React.useState("General");
+  const [newType, setNewType] = React.useState<CustomFieldType>("TEXT");
+  const [newValue, setNewValue] = React.useState("");
+  const [addingField, setAddingField] = React.useState(false);
+
+  // Delete confirmation
+  const [deleteConfirm, setDeleteConfirm] = React.useState("");
+  const [deleting, setDeleting] = React.useState(false);
+
+  const fieldDrafts = React.useMemo(
+    () =>
+      customFields.map((f) => ({
+        ...f,
+        ...(fieldEdits[f.id] ?? {}),
+      })),
+    [customFields, fieldEdits],
+  );
+
+  function updateFieldDraft(id: string, patch: Partial<CustomFieldRecord>) {
+    setFieldEdits((prev) => ({
+      ...prev,
+      [id]: { ...(prev[id] ?? {}), ...patch },
+    }));
+  }
+
+  async function handleSaveEvent(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingEvent(true);
+    const res = await updateEventAction(event.id, {
+      title,
+      description,
+      customCategoryName,
+      coverImage,
+      coverImagePublicId,
+      startDate,
+      endDate: endDate || "",
+      location,
+      locationUrl,
+      budget: Number(budget) || 0,
+      currency,
+      status,
+    });
+    setSavingEvent(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success("Event details saved");
+    router.refresh();
+  }
+
+  async function handleToggleModule(key: ModuleKey, next: boolean) {
+    const res = await toggleEventModuleAction(event.id, key, next);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success(`${key.toLowerCase()} module ${next ? "enabled" : "disabled"}`);
+    router.refresh();
+  }
+
+  async function handleAddCustomField(e: React.FormEvent) {
+    e.preventDefault();
+    setAddingField(true);
+    const res = await createCustomFieldAction(event.id, {
+      label: newLabel,
+      section: newSection,
+      fieldType: newType,
+      value: newValue,
+    });
+    setAddingField(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success("Custom field added");
+    setNewLabel("");
+    setNewValue("");
+    router.refresh();
+  }
+
+  async function handleSaveField(field: CustomFieldRecord) {
+    const res = await updateCustomFieldAction(event.id, {
+      id: field.id,
+      label: field.label,
+      section: field.section,
+      value: field.value,
+    });
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success(`Saved "${field.label}"`);
+    router.refresh();
+  }
+
+  async function handleDeleteField(id: string) {
+    const res = await deleteCustomFieldAction(event.id, id);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success("Custom field removed");
+    router.refresh();
+  }
+
+  async function handleDeleteEvent() {
+    if (deleteConfirm !== event.title) {
+      toast.error("Type the exact event title to confirm deletion.");
+      return;
+    }
+    setDeleting(true);
+    const res = await deleteEventAction(event.id);
+    setDeleting(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success("Event permanently deleted");
+    router.push("/dashboard");
+    router.refresh();
+  }
+
+  const enabledSet = new Set(enabledModules);
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold text-white">
+          Event Settings & Customization
+        </h1>
+        <p className="mt-1 text-sm text-zinc-400">
+          Configure event metadata, toggle workspace modules, and manage
+          category-specific custom fields.
+        </p>
+      </div>
+
+      {/* Modular Workspace Configuration */}
+      {canManageModules && (
+        <Card className="bg-[#13151b]">
+          <CardHeader>
+            <CardTitle>Enabled Workspace Modules</CardTitle>
+            <CardDescription>
+              Turn features on or off dynamically. Navigation updates
+              immediately for all members.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3 sm:grid-cols-2">
+            {MODULE_DEFINITIONS.map((mod) => {
+              const checked = mod.required || enabledSet.has(mod.key);
+              return (
+                <div
+                  key={mod.key}
+                  className="flex items-start justify-between gap-3 rounded-xl border border-border bg-[#0f1116] p-4"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/12 text-orange-400">
+                      <DynamicIcon name={mod.icon} className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-white">
+                        {mod.label}
+                        {mod.required && (
+                          <span className="ml-1.5 text-[11px] text-zinc-500">
+                            (Required)
+                          </span>
+                        )}
+                      </p>
+                      <p className="mt-0.5 text-xs text-zinc-400">
+                        {mod.description}
+                      </p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={checked}
+                    disabled={mod.required}
+                    onCheckedChange={(val) => handleToggleModule(mod.key, val)}
+                  />
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* General Event Details */}
+      {canUpdateEvent && (
+        <Card className="bg-[#13151b]">
+          <CardHeader>
+            <CardTitle>General Event Information</CardTitle>
+            <CardDescription>
+              Update title, schedule, location, cover image, budget, and status.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSaveEvent} className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>Event Title *</Label>
+                  <Input
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Event Status</Label>
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as EventStatus)}
+                    className="flex h-10 w-full rounded-lg border border-input bg-[#0f1116] px-3 text-sm text-white"
+                  >
+                    <option value="DRAFT">Draft</option>
+                    <option value="PLANNING">Planning</option>
+                    <option value="ACTIVE">Active / Ongoing</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="CANCELLED">Cancelled</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Custom Category Label (Optional Override)</Label>
+                <Input
+                  placeholder="Leave blank to use default category name"
+                  value={customCategoryName}
+                  onChange={(e) => setCustomCategoryName(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Description</Label>
+                <Textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Cover Image</Label>
+                <ImageUpload
+                  value={coverImage}
+                  onChange={(url, pubId) => {
+                    setCoverImage(url);
+                    setCoverImagePublicId(pubId ?? "");
+                  }}
+                  purpose="cover"
+                  eventId={event.id}
+                  label="Upload Event Cover"
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>Start Date & Time</Label>
+                  <Input
+                    type="datetime-local"
+                    required
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>End Date & Time</Label>
+                  <Input
+                    type="datetime-local"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>Location</Label>
+                  <Input
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Map / Venue Link</Label>
+                  <Input
+                    type="url"
+                    value={locationUrl}
+                    onChange={(e) => setLocationUrl(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>Planned Budget</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Currency</Label>
+                  <select
+                    value={currency}
+                    onChange={(e) => setCurrency(e.target.value)}
+                    className="flex h-10 w-full rounded-lg border border-input bg-[#0f1116] px-3 text-sm text-white"
+                  >
+                    {CURRENCIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <Button type="submit" disabled={savingEvent}>
+                  {savingEvent ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" />
+                  )}
+                  Save Event Details
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Custom Event Fields Editor */}
+      {canUpdateEvent && (
+        <Card className="bg-[#13151b]">
+          <CardHeader>
+            <CardTitle>Custom Event Fields</CardTitle>
+            <CardDescription>
+              Store structured event-specific details (menus, hotel bookings,
+              itineraries, dress codes, gift registries, etc.).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {fieldDrafts.length > 0 && (
+              <div className="space-y-3">
+                {fieldDrafts.map((field) => (
+                  <div
+                    key={field.id}
+                    className="space-y-2 rounded-xl border border-border bg-[#0f1116] p-4"
+                  >
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <Label>Section</Label>
+                        <Input
+                          value={field.section}
+                          onChange={(e) =>
+                            updateFieldDraft(field.id, {
+                              section: e.target.value,
+                            })
+                          }
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label>Field Label</Label>
+                        <Input
+                          value={field.label}
+                          onChange={(e) =>
+                            updateFieldDraft(field.id, {
+                              label: e.target.value,
+                            })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label>Value</Label>
+                      {field.fieldType === "TEXTAREA" ? (
+                        <Textarea
+                          value={field.value}
+                          onChange={(e) =>
+                            updateFieldDraft(field.id, {
+                              value: e.target.value,
+                            })
+                          }
+                        />
+                      ) : (
+                        <Input
+                          type={field.fieldType === "URL" ? "url" : "text"}
+                          value={field.value}
+                          onChange={(e) =>
+                            updateFieldDraft(field.id, {
+                              value: e.target.value,
+                            })
+                          }
+                        />
+                      )}
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => handleSaveField(field)}
+                      >
+                        <Save className="h-3.5 w-3.5" />
+                        Save Field
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-400 hover:bg-red-500/15"
+                        onClick={() => handleDeleteField(field.id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Add New Field Form */}
+            <form
+              onSubmit={handleAddCustomField}
+              className="space-y-3 rounded-xl border border-dashed border-zinc-700 bg-[#0f1116] p-4"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
+                + Add New Custom Field
+              </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="space-y-1">
+                  <Label>Section</Label>
+                  <Input
+                    placeholder="Travel, Menu, Rules..."
+                    value={newSection}
+                    onChange={(e) => setNewSection(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Label *</Label>
+                  <Input
+                    required
+                    placeholder="Hotel Check-in Info"
+                    value={newLabel}
+                    onChange={(e) => setNewLabel(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Field Type</Label>
+                  <select
+                    value={newType}
+                    onChange={(e) =>
+                      setNewType(e.target.value as CustomFieldType)
+                    }
+                    className="flex h-10 w-full rounded-lg border border-input bg-[#13151b] px-3 text-sm text-white"
+                  >
+                    <option value="TEXT">Short Text</option>
+                    <option value="TEXTAREA">Paragraph / Multi-line</option>
+                    <option value="URL">External Link (URL)</option>
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label>Initial Value</Label>
+                <Input
+                  placeholder="Enter details or URL..."
+                  value={newValue}
+                  onChange={(e) => setNewValue(e.target.value)}
+                />
+              </div>
+              <div className="flex justify-end">
+                <Button type="submit" size="sm" disabled={addingField}>
+                  {addingField ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                  Add Custom Field
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Owner Danger Zone */}
+      {canDeleteEvent && (
+        <Card className="border-red-500/35 bg-[#161113]">
+          <CardHeader>
+            <CardTitle className="text-red-400">Danger Zone</CardTitle>
+            <CardDescription>
+              Permanently delete this event workspace and all associated
+              members, financial records, tasks, and polls.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-1.5">
+              <Label>
+                Type <span className="text-white">{event.title}</span> to
+                confirm
+              </Label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  placeholder={event.title}
+                  value={deleteConfirm}
+                  onChange={(e) => setDeleteConfirm(e.target.value)}
+                />
+                <Button
+                  type="button"
+                  variant="destructive"
+                  disabled={deleting || deleteConfirm !== event.title}
+                  onClick={handleDeleteEvent}
+                >
+                  {deleting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
+                  Delete Event
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

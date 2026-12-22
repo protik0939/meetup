@@ -1,0 +1,94 @@
+import Link from "next/link";
+import { ShieldAlert } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { hasEventPermission, requireEventMembership } from "@/lib/permissions";
+import { MODULE_DEFINITIONS } from "@/lib/constants";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  EventSettingsClient,
+  type CustomFieldRecord,
+} from "@/components/events/settings-client";
+
+export default async function EventSettingsPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  const { eventId } = await params;
+  const { member } = await requireEventMembership(eventId);
+
+  const canUpdateEvent = hasEventPermission(member, "event.update");
+  const canManageModules = hasEventPermission(member, "modules.manage");
+  const canDeleteEvent = hasEventPermission(member, "event.delete");
+
+  if (!canUpdateEvent && !canManageModules && !canDeleteEvent) {
+    return (
+      <Card className="bg-[#13151b]">
+        <CardContent className="flex flex-col items-center py-14 text-center">
+          <ShieldAlert className="mb-3 h-8 w-8 text-red-400" />
+          <h2 className="text-lg font-semibold text-white">
+            Settings Restricted
+          </h2>
+          <p className="mt-1 max-w-md text-sm text-zinc-400">
+            Only the Event Owner, Admins, or Managers granted settings
+            permissions can modify event settings.
+          </p>
+          <Button className="mt-5" variant="outline" asChild>
+            <Link href={`/events/${eventId}`}>Back to Overview</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const event = await prisma.event.findUnique({
+    where: { id: eventId },
+    include: {
+      modules: true,
+      customFields: {
+        orderBy: { order: "asc" },
+      },
+    },
+  });
+
+  if (!event) return null;
+
+  const enabledModules =
+    event.modules.length > 0
+      ? event.modules.filter((m) => m.enabled).map((m) => m.moduleKey)
+      : MODULE_DEFINITIONS.map((m) => m.key);
+
+  const customFields: CustomFieldRecord[] = event.customFields.map((f) => ({
+    id: f.id,
+    label: f.label,
+    fieldType: f.fieldType,
+    value: f.value,
+    section: f.section,
+  }));
+
+  return (
+    <EventSettingsClient
+      event={{
+        id: event.id,
+        title: event.title,
+        description: event.description ?? "",
+        customCategoryName: event.customCategoryName ?? "",
+        coverImage: event.coverImage ?? "",
+        coverImagePublicId: event.coverImagePublicId ?? "",
+        startDate: event.startDate.toISOString(),
+        endDate: event.endDate ? event.endDate.toISOString() : "",
+        location: event.location ?? "",
+        locationUrl: event.locationUrl ?? "",
+        budget: event.budget,
+        currency: event.currency,
+        status: event.status,
+      }}
+      enabledModules={enabledModules}
+      customFields={customFields}
+      canUpdateEvent={canUpdateEvent}
+      canManageModules={canManageModules}
+      canDeleteEvent={canDeleteEvent}
+    />
+  );
+}

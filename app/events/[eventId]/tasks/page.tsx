@@ -1,0 +1,63 @@
+import { prisma } from "@/lib/prisma";
+import { hasEventPermission, requireEventMembership } from "@/lib/permissions";
+import { ModuleDisabledCard } from "@/components/events/module-disabled-card";
+import { TasksClient, type TaskItem } from "@/components/events/tasks-client";
+
+export default async function EventTasksPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  const { eventId } = await params;
+  const { session, member } = await requireEventMembership(eventId);
+
+  const mod = await prisma.eventModule.findUnique({
+    where: {
+      eventId_moduleKey: { eventId, moduleKey: "TASKS" },
+    },
+  });
+
+  if (mod && !mod.enabled) {
+    return (
+      <ModuleDisabledCard
+        moduleName="Tasks"
+        eventId={eventId}
+        canManageModules={hasEventPermission(member, "modules.manage")}
+      />
+    );
+  }
+
+  const [tasks, members] = await Promise.all([
+    prisma.task.findMany({
+      where: { eventId },
+      include: { assignee: { select: { name: true } } },
+      orderBy: [{ createdAt: "desc" }],
+    }),
+    prisma.eventMember.findMany({
+      where: { eventId },
+      include: { user: { select: { name: true } } },
+      orderBy: { joinedAt: "asc" },
+    }),
+  ]);
+
+  const items: TaskItem[] = tasks.map((t) => ({
+    id: t.id,
+    title: t.title,
+    description: t.description,
+    status: t.status,
+    priority: t.priority,
+    dueDate: t.dueDate ? t.dueDate.toISOString() : null,
+    assigneeId: t.assigneeId,
+    assigneeName: t.assignee?.name ?? null,
+  }));
+
+  return (
+    <TasksClient
+      eventId={eventId}
+      currentUserId={session.user.id}
+      canManageTasks={hasEventPermission(member, "tasks.manage")}
+      tasks={items}
+      members={members.map((m) => ({ userId: m.userId, name: m.user.name }))}
+    />
+  );
+}
