@@ -2,6 +2,7 @@
 
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   AuthorizationError,
@@ -239,7 +240,9 @@ export async function createEventAction(
             dedupeKey: `new-public-event:${created.id}:${u.id}`,
           })),
         );
-        void dispatchPendingPushNotifications(200).catch(() => undefined);
+        after(async () => {
+          await dispatchPendingPushNotifications(200).catch(() => undefined);
+        });
       }
     }
 

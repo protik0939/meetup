@@ -59,8 +59,38 @@ export function AnnouncementsClient({
   const [isPinned, setIsPinned] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
 
+  // Optimistic overlays + per-item busy guard
+  const [readOverrides, setReadOverrides] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [pinOverrides, setPinOverrides] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [deletedIds, setDeletedIds] = React.useState<Record<string, boolean>>(
+    {},
+  );
+  const [busyIds, setBusyIds] = React.useState<Record<string, boolean>>({});
+
+  const visibleAnnouncements = React.useMemo(
+    () =>
+      announcements
+        .filter((a) => !deletedIds[a.id])
+        .map((a) => {
+          const isRead = readOverrides[a.id] ?? a.isRead;
+          const pinned = pinOverrides[a.id] ?? a.isPinned;
+          return {
+            ...a,
+            isRead,
+            isPinned: pinned,
+            readCount: !a.isRead && isRead ? a.readCount + 1 : a.readCount,
+          };
+        }),
+    [announcements, deletedIds, readOverrides, pinOverrides],
+  );
+
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
+    if (creating) return;
     setCreating(true);
     const payload = { title, content, priority, isPinned };
     const res = await runOfflineCapableAction({
@@ -91,6 +121,10 @@ export function AnnouncementsClient({
   }
 
   async function handleMarkRead(id: string) {
+    if (busyIds[id]) return;
+    setReadOverrides((prev) => ({ ...prev, [id]: true }));
+    setBusyIds((prev) => ({ ...prev, [id]: true }));
+
     const res = await runOfflineCapableAction({
       onlineAction: () => markAnnouncementReadAction(eventId, id),
       offline: {
@@ -100,7 +134,19 @@ export function AnnouncementsClient({
         label: "Mark announcement read",
       },
     });
+
+    setBusyIds((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+
     if (!res.ok) {
+      setReadOverrides((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
@@ -108,22 +154,54 @@ export function AnnouncementsClient({
   }
 
   async function handleTogglePin(item: AnnouncementItem) {
-    const res = await togglePinAnnouncementAction(
-      eventId,
-      item.id,
-      !item.isPinned,
-    );
+    if (busyIds[item.id]) return;
+    const nextPinned = !item.isPinned;
+    const prevOverride = pinOverrides[item.id];
+
+    setPinOverrides((prev) => ({ ...prev, [item.id]: nextPinned }));
+    setBusyIds((prev) => ({ ...prev, [item.id]: true }));
+
+    const res = await togglePinAnnouncementAction(eventId, item.id, nextPinned);
+
+    setBusyIds((prev) => {
+      const next = { ...prev };
+      delete next[item.id];
+      return next;
+    });
+
     if (!res.ok) {
+      setPinOverrides((prev) => {
+        const next = { ...prev };
+        if (prevOverride !== undefined) next[item.id] = prevOverride;
+        else delete next[item.id];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
-    toast.success(item.isPinned ? "Unpinned" : "Pinned to top");
+    toast.success(nextPinned ? "Pinned to top" : "Unpinned");
     router.refresh();
   }
 
   async function handleDelete(id: string) {
+    if (busyIds[id]) return;
+    setDeletedIds((prev) => ({ ...prev, [id]: true }));
+    setBusyIds((prev) => ({ ...prev, [id]: true }));
+
     const res = await deleteAnnouncementAction(eventId, id);
+
+    setBusyIds((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+
     if (!res.ok) {
+      setDeletedIds((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
@@ -148,7 +226,7 @@ export function AnnouncementsClient({
         )}
       </div>
 
-      {announcements.length === 0 ? (
+      {visibleAnnouncements.length === 0 ? (
         <Card className="border-dashed bg-[#13151b]">
           <CardContent className="flex flex-col items-center justify-center py-14 text-center">
             <Megaphone className="mb-3 h-8 w-8 text-orange-400" />
@@ -163,103 +241,117 @@ export function AnnouncementsClient({
         </Card>
       ) : (
         <div className="space-y-4">
-          {announcements.map((item) => (
-            <Card
-              key={item.id}
-              className={`bg-[#13151b] transition-colors ${
-                !item.isRead ? "border-orange-500/45" : ""
-              }`}
-            >
-              <CardContent className="space-y-3 p-5 sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {!item.isRead && <Badge>Unread</Badge>}
-                      {item.isPinned && (
-                        <Badge variant="warning">
-                          <Pin className="h-3 w-3" />
-                          Pinned
-                        </Badge>
-                      )}
-                      {item.priority !== "NORMAL" && (
-                        <Badge
-                          variant={
-                            item.priority === "URGENT"
-                              ? "destructive"
-                              : "warning"
-                          }
+          {visibleAnnouncements.map((item) => {
+            const isBusy = Boolean(busyIds[item.id]);
+            return (
+              <Card
+                key={item.id}
+                className={`bg-[#13151b] transition-all ${
+                  !item.isRead ? "border-orange-500/45" : ""
+                } ${isBusy ? "opacity-75" : ""}`}
+              >
+                <CardContent className="space-y-3 p-5 sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {!item.isRead && <Badge>Unread</Badge>}
+                        {item.isPinned && (
+                          <Badge variant="warning">
+                            <Pin className="h-3 w-3" />
+                            Pinned
+                          </Badge>
+                        )}
+                        {item.priority !== "NORMAL" && (
+                          <Badge
+                            variant={
+                              item.priority === "URGENT"
+                                ? "destructive"
+                                : "warning"
+                            }
+                          >
+                            {item.priority}
+                          </Badge>
+                        )}
+                      </div>
+                      <h3 className="pt-1 text-lg font-semibold text-white">
+                        {item.title}
+                      </h3>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      {!item.isRead && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={isBusy}
+                          onClick={() => handleMarkRead(item.id)}
                         >
-                          {item.priority}
-                        </Badge>
+                          {isBusy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <CheckCheck className="h-3.5 w-3.5 text-emerald-400" />
+                          )}
+                          Mark Read
+                        </Button>
+                      )}
+
+                      {canManageAnnouncements && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleTogglePin(item)}
+                            title={item.isPinned ? "Unpin" : "Pin"}
+                            className={`rounded-lg p-1.5 transition-colors disabled:pointer-events-none disabled:opacity-40 cursor-pointer ${
+                              item.isPinned
+                                ? "bg-orange-500/15 text-orange-400"
+                                : "text-zinc-400 hover:bg-secondary hover:text-white"
+                            }`}
+                          >
+                            <Pin className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleDelete(item.id)}
+                            title="Delete"
+                            className="rounded-lg p-1.5 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+                          >
+                            {isBusy ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-4 w-4" />
+                            )}
+                          </button>
+                        </>
                       )}
                     </div>
-                    <h3 className="pt-1 text-lg font-semibold text-white">
-                      {item.title}
-                    </h3>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
-                    {!item.isRead && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => handleMarkRead(item.id)}
-                      >
-                        <CheckCheck className="h-3.5 w-3.5 text-emerald-400" />
-                        Mark Read
-                      </Button>
-                    )}
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-300">
+                    {item.content}
+                  </p>
 
-                    {canManageAnnouncements && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePin(item)}
-                          title={item.isPinned ? "Unpin" : "Pin"}
-                          className={`rounded-lg p-1.5 transition-colors cursor-pointer ${
-                            item.isPinned
-                              ? "bg-orange-500/15 text-orange-400"
-                              : "text-zinc-400 hover:bg-secondary hover:text-white"
-                          }`}
-                        >
-                          <Pin className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item.id)}
-                          title="Delete"
-                          className="rounded-lg p-1.5 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </>
-                    )}
+                  <div className="flex items-center justify-between border-t border-border/60 pt-3 text-xs text-zinc-500">
+                    <span>
+                      Posted by {item.authorName} •{" "}
+                      {formatDistanceToNow(new Date(item.createdAt), {
+                        addSuffix: true,
+                      })}
+                    </span>
+                    <span>Seen by {item.readCount} members</span>
                   </div>
-                </div>
-
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-300">
-                  {item.content}
-                </p>
-
-                <div className="flex items-center justify-between border-t border-border/60 pt-3 text-xs text-zinc-500">
-                  <span>
-                    Posted by {item.authorName} •{" "}
-                    {formatDistanceToNow(new Date(item.createdAt), {
-                      addSuffix: true,
-                    })}
-                  </span>
-                  <span>Seen by {item.readCount} members</span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 
       {/* Post Announcement Modal */}
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => !creating && setModalOpen(false)}
         title="Publish Announcement"
         description="Broadcast an update to all workspace members."
       >
@@ -302,9 +394,7 @@ export function AnnouncementsClient({
 
           <div className="flex items-center justify-between rounded-xl border border-border bg-[#0f1116] p-3.5">
             <div>
-              <p className="text-sm font-medium text-white">
-                Pin Announcement
-              </p>
+              <p className="text-sm font-medium text-white">Pin Announcement</p>
               <p className="text-xs text-zinc-400">
                 Keep this notice at the top of the workspace
               </p>
@@ -316,13 +406,14 @@ export function AnnouncementsClient({
             <Button
               type="button"
               variant="outline"
+              disabled={creating}
               onClick={() => setModalOpen(false)}
             >
               Cancel
             </Button>
             <Button type="submit" disabled={creating}>
               {creating && <Loader2 className="h-4 w-4 animate-spin" />}
-              Publish
+              {creating ? "Publishing..." : "Publish"}
             </Button>
           </div>
         </form>

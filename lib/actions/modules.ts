@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   AuthorizationError,
@@ -84,7 +85,9 @@ export async function createTaskAction(
           url: `/events/${eventId}/tasks`,
         },
       ]);
-      void dispatchPendingPushNotifications(25).catch(() => undefined);
+      after(async () => {
+        await dispatchPendingPushNotifications(25).catch(() => undefined);
+      });
     }
 
     revalidatePath(`/events/${eventId}`);
@@ -425,7 +428,9 @@ export async function createPollAction(
           url: `/events/${eventId}/polls`,
         })),
       );
-      void dispatchPendingPushNotifications(100).catch(() => undefined);
+      after(async () => {
+        await dispatchPendingPushNotifications(100).catch(() => undefined);
+      });
     }
 
     revalidatePath(`/events/${eventId}`);
@@ -624,7 +629,9 @@ export async function createAnnouncementAction(
           url: `/events/${eventId}/announcements`,
         })),
       );
-      void dispatchPendingPushNotifications(100).catch(() => undefined);
+      after(async () => {
+        await dispatchPendingPushNotifications(100).catch(() => undefined);
+      });
     }
 
     revalidatePath(`/events/${eventId}`);

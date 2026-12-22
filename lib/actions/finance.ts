@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   AuthorizationError,
@@ -169,7 +170,9 @@ export async function verifyPaymentAction(
           url: `/events/${eventId}/finance`,
         },
       ]);
-      void dispatchPendingPushNotifications(25).catch(() => undefined);
+      after(async () => {
+        await dispatchPendingPushNotifications(25).catch(() => undefined);
+      });
     }
 
     revalidatePath(`/events/${eventId}`);

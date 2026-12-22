@@ -61,11 +61,37 @@ export function TasksClient({
   const [assigneeId, setAssigneeId] = React.useState("");
   const [creating, setCreating] = React.useState(false);
 
-  const completedCount = tasks.filter((t) => t.status === "DONE").length;
-  const pct = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
+  // Optimistic overlays + per-item busy guard
+  const [statusOverrides, setStatusOverrides] = React.useState<
+    Record<string, TaskStatus>
+  >({});
+  const [deletedIds, setDeletedIds] = React.useState<Record<string, boolean>>(
+    {},
+  );
+  const [busyTaskIds, setBusyTaskIds] = React.useState<Record<string, boolean>>(
+    {},
+  );
+
+  const visibleTasks = React.useMemo(
+    () =>
+      tasks
+        .filter((t) => !deletedIds[t.id])
+        .map((t) => ({
+          ...t,
+          status: statusOverrides[t.id] ?? t.status,
+        })),
+    [tasks, deletedIds, statusOverrides],
+  );
+
+  const completedCount = visibleTasks.filter((t) => t.status === "DONE").length;
+  const pct =
+    visibleTasks.length > 0
+      ? Math.round((completedCount / visibleTasks.length) * 100)
+      : 0;
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
+    if (creating) return;
     setCreating(true);
     const payload = {
       title,
@@ -90,7 +116,9 @@ export function TasksClient({
       return;
     }
     toast.success(
-      res.queuedOffline ? "Task queued offline — will sync when online." : "Task added",
+      res.queuedOffline
+        ? "Task queued offline — will sync when online."
+        : "Task added",
     );
     setModalOpen(false);
     setTitle("");
@@ -101,6 +129,13 @@ export function TasksClient({
   }
 
   async function handleStatusChange(taskId: string, nextStatus: TaskStatus) {
+    if (busyTaskIds[taskId]) return;
+    const prevOverride = statusOverrides[taskId];
+
+    // Instant UI update
+    setStatusOverrides((prev) => ({ ...prev, [taskId]: nextStatus }));
+    setBusyTaskIds((prev) => ({ ...prev, [taskId]: true }));
+
     const payload = { taskId, status: nextStatus };
     const res = await runOfflineCapableAction({
       onlineAction: () => updateTaskAction(eventId, payload),
@@ -111,10 +146,25 @@ export function TasksClient({
         label: "Update task status",
       },
     });
+
+    setBusyTaskIds((prev) => {
+      const next = { ...prev };
+      delete next[taskId];
+      return next;
+    });
+
     if (!res.ok) {
+      // Roll back optimistic state
+      setStatusOverrides((prev) => {
+        const next = { ...prev };
+        if (prevOverride) next[taskId] = prevOverride;
+        else delete next[taskId];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
+
     toast.success(
       res.queuedOffline
         ? "Task update queued offline."
@@ -124,11 +174,31 @@ export function TasksClient({
   }
 
   async function handleDelete(taskId: string) {
+    if (busyTaskIds[taskId]) return;
+
+    // Instant UI removal
+    setDeletedIds((prev) => ({ ...prev, [taskId]: true }));
+    setBusyTaskIds((prev) => ({ ...prev, [taskId]: true }));
+
     const res = await deleteTaskAction(eventId, taskId);
+
+    setBusyTaskIds((prev) => {
+      const next = { ...prev };
+      delete next[taskId];
+      return next;
+    });
+
     if (!res.ok) {
+      // Roll back removal
+      setDeletedIds((prev) => {
+        const next = { ...prev };
+        delete next[taskId];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
+
     toast.success("Task deleted");
     router.refresh();
   }
@@ -156,7 +226,8 @@ export function TasksClient({
         <CardContent className="p-5">
           <div className="mb-2 flex items-center justify-between text-xs">
             <span className="font-medium text-zinc-300">
-              Completion Progress ({completedCount} of {tasks.length} tasks)
+              Completion Progress ({completedCount} of {visibleTasks.length}{" "}
+              tasks)
             </span>
             <span className="font-bold text-orange-400">{pct}%</span>
           </div>
@@ -167,7 +238,7 @@ export function TasksClient({
       {/* 4-Column Board */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {COLUMNS.map((col) => {
-          const colTasks = tasks.filter((t) => t.status === col.status);
+          const colTasks = visibleTasks.filter((t) => t.status === col.status);
           return (
             <Card key={col.status} className="bg-[#13151b]">
               <CardHeader className="pb-3">
@@ -183,12 +254,15 @@ export function TasksClient({
                   </p>
                 ) : (
                   colTasks.map((task) => {
+                    const isBusy = Boolean(busyTaskIds[task.id]);
                     const canUpdateThis =
                       canManageTasks || task.assigneeId === currentUserId;
                     return (
                       <div
                         key={task.id}
-                        className="space-y-2.5 rounded-xl border border-border bg-[#0f1116] p-3.5"
+                        className={`space-y-2.5 rounded-xl border border-border bg-[#0f1116] p-3.5 transition-opacity ${
+                          isBusy ? "opacity-70" : ""
+                        }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <Badge
@@ -206,10 +280,16 @@ export function TasksClient({
                           {canManageTasks && (
                             <button
                               type="button"
+                              disabled={isBusy}
                               onClick={() => handleDelete(task.id)}
-                              className="rounded p-1 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
+                              className="rounded p-1 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+                              aria-label="Delete task"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              {isBusy ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3.5 w-3.5" />
+                              )}
                             </button>
                           )}
                         </div>
@@ -240,6 +320,7 @@ export function TasksClient({
 
                         {canUpdateThis && (
                           <select
+                            disabled={isBusy}
                             value={task.status}
                             onChange={(e) =>
                               handleStatusChange(
@@ -247,7 +328,7 @@ export function TasksClient({
                                 e.target.value as TaskStatus,
                               )
                             }
-                            className="mt-1 flex h-8 w-full rounded-lg border border-border bg-[#13151b] px-2 text-xs text-zinc-200"
+                            className="mt-1 flex h-8 w-full rounded-lg border border-border bg-[#13151b] px-2 text-xs text-zinc-200 disabled:opacity-50"
                           >
                             {COLUMNS.map((c) => (
                               <option key={c.status} value={c.status}>
@@ -269,7 +350,7 @@ export function TasksClient({
       {/* Create Task Modal */}
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => !creating && setModalOpen(false)}
         title="Create Task"
         description="Assign an actionable task with priority and deadline."
       >
@@ -338,13 +419,14 @@ export function TasksClient({
             <Button
               type="button"
               variant="outline"
+              disabled={creating}
               onClick={() => setModalOpen(false)}
             >
               Cancel
             </Button>
             <Button type="submit" disabled={creating}>
               {creating && <Loader2 className="h-4 w-4 animate-spin" />}
-              Create Task
+              {creating ? "Creating..." : "Create Task"}
             </Button>
           </div>
         </form>

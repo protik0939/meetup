@@ -63,12 +63,37 @@ export function ShoppingClient({
   const [notes, setNotes] = React.useState("");
   const [creating, setCreating] = React.useState(false);
 
-  const totalEstimated = items.reduce((acc, i) => acc + i.estimatedCost, 0);
-  const totalPurchasedCost = items
+  // Optimistic overlays + per-item busy guard
+  const [purchasedOverrides, setPurchasedOverrides] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [deletedIds, setDeletedIds] = React.useState<Record<string, boolean>>(
+    {},
+  );
+  const [busyItemIds, setBusyItemIds] = React.useState<Record<string, boolean>>(
+    {},
+  );
+
+  const visibleItems = React.useMemo(
+    () =>
+      items
+        .filter((i) => !deletedIds[i.id])
+        .map((i) => ({
+          ...i,
+          purchased: purchasedOverrides[i.id] ?? i.purchased,
+        })),
+    [items, deletedIds, purchasedOverrides],
+  );
+
+  const totalEstimated = visibleItems.reduce(
+    (acc, i) => acc + i.estimatedCost,
+    0,
+  );
+  const totalPurchasedCost = visibleItems
     .filter((i) => i.purchased)
     .reduce((acc, i) => acc + (i.actualCost ?? i.estimatedCost), 0);
 
-  const filteredItems = items.filter((item) => {
+  const filteredItems = visibleItems.filter((item) => {
     if (filter === "pending") return !item.purchased;
     if (filter === "purchased") return item.purchased;
     return true;
@@ -76,6 +101,7 @@ export function ShoppingClient({
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
+    if (creating) return;
     setCreating(true);
     const payload = {
       name,
@@ -113,7 +139,15 @@ export function ShoppingClient({
   }
 
   async function handleTogglePurchased(item: ShoppingRecord) {
-    const payload = { itemId: item.id, purchased: !item.purchased };
+    if (busyItemIds[item.id]) return;
+    const nextPurchased = !item.purchased;
+    const prevOverride = purchasedOverrides[item.id];
+
+    // Instant UI update
+    setPurchasedOverrides((prev) => ({ ...prev, [item.id]: nextPurchased }));
+    setBusyItemIds((prev) => ({ ...prev, [item.id]: true }));
+
+    const payload = { itemId: item.id, purchased: nextPurchased };
     const res = await runOfflineCapableAction({
       onlineAction: () => updateShoppingItemAction(eventId, payload),
       offline: {
@@ -123,14 +157,28 @@ export function ShoppingClient({
         label: `Update "${item.name}"`,
       },
     });
+
+    setBusyItemIds((prev) => {
+      const next = { ...prev };
+      delete next[item.id];
+      return next;
+    });
+
     if (!res.ok) {
+      setPurchasedOverrides((prev) => {
+        const next = { ...prev };
+        if (prevOverride !== undefined) next[item.id] = prevOverride;
+        else delete next[item.id];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
+
     toast.success(
       res.queuedOffline
         ? "Shopping update queued offline."
-        : !item.purchased
+        : nextPurchased
           ? `Marked "${item.name}" purchased`
           : "Marked pending",
     );
@@ -138,11 +186,30 @@ export function ShoppingClient({
   }
 
   async function handleDelete(itemId: string) {
+    if (busyItemIds[itemId]) return;
+
+    // Instant UI removal
+    setDeletedIds((prev) => ({ ...prev, [itemId]: true }));
+    setBusyItemIds((prev) => ({ ...prev, [itemId]: true }));
+
     const res = await deleteShoppingItemAction(eventId, itemId);
+
+    setBusyItemIds((prev) => {
+      const next = { ...prev };
+      delete next[itemId];
+      return next;
+    });
+
     if (!res.ok) {
+      setDeletedIds((prev) => {
+        const next = { ...prev };
+        delete next[itemId];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
+
     toast.success("Shopping item removed");
     router.refresh();
   }
@@ -173,7 +240,8 @@ export function ShoppingClient({
               Items Purchased
             </p>
             <p className="mt-1 text-2xl font-bold text-white">
-              {items.filter((i) => i.purchased).length} / {items.length}
+              {visibleItems.filter((i) => i.purchased).length} /{" "}
+              {visibleItems.length}
             </p>
           </CardContent>
         </Card>
@@ -233,24 +301,34 @@ export function ShoppingClient({
       ) : (
         <div className="grid gap-3">
           {filteredItems.map((item) => {
+            const isBusy = Boolean(busyItemIds[item.id]);
             const canDelete =
               canManageShopping || item.createdById === currentUserId;
             return (
               <div
                 key={item.id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-[#13151b] p-4 sm:flex-row sm:items-center"
+                className={`flex flex-col justify-between gap-3 rounded-2xl border border-border bg-[#13151b] p-4 transition-opacity sm:flex-row sm:items-center ${
+                  isBusy ? "opacity-70" : ""
+                }`}
               >
                 <div className="flex items-start gap-3.5">
                   <button
                     type="button"
+                    disabled={isBusy}
                     onClick={() => handleTogglePurchased(item)}
-                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer ${
+                    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer ${
                       item.purchased
                         ? "border-emerald-500 bg-emerald-500 text-zinc-950"
                         : "border-zinc-600 bg-[#0f1116] hover:border-orange-400"
                     }`}
                   >
-                    {item.purchased && <Check className="h-4 w-4 stroke-[2.5]" />}
+                    {isBusy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      item.purchased && (
+                        <Check className="h-4 w-4 stroke-[2.5]" />
+                      )
+                    )}
                   </button>
 
                   <div>
@@ -285,8 +363,10 @@ export function ShoppingClient({
                   {canDelete && (
                     <button
                       type="button"
+                      disabled={isBusy}
                       onClick={() => handleDelete(item.id)}
-                      className="rounded-lg p-1.5 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
+                      className="rounded-lg p-1.5 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+                      aria-label="Delete item"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -301,7 +381,7 @@ export function ShoppingClient({
       {/* Add Item Modal */}
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => !creating && setModalOpen(false)}
         title="Add Shopping or Resource Item"
         description="Assign an item with quantity and estimated cost."
       >
@@ -389,13 +469,14 @@ export function ShoppingClient({
             <Button
               type="button"
               variant="outline"
+              disabled={creating}
               onClick={() => setModalOpen(false)}
             >
               Cancel
             </Button>
             <Button type="submit" disabled={creating}>
               {creating && <Loader2 className="h-4 w-4 animate-spin" />}
-              Add Item
+              {creating ? "Adding..." : "Add Item"}
             </Button>
           </div>
         </form>

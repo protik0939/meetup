@@ -2,6 +2,7 @@
 
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   AuthorizationError,
@@ -368,7 +369,9 @@ export async function removeMemberAction(
           url: "/dashboard",
         },
       ]);
-      void dispatchPendingPushNotifications(25).catch(() => undefined);
+      after(async () => {
+        await dispatchPendingPushNotifications(25).catch(() => undefined);
+      });
     }
 
     revalidatePath(`/events/${eventId}`);
@@ -548,7 +551,7 @@ export async function joinPublicEventAction(
           url: `/events/${event.id}/members`,
         })),
       );
-      void dispatchPendingPushNotifications(25).catch(() => undefined);
+      await dispatchPendingPushNotifications(25).catch(() => undefined);
     }
 
     revalidatePath(`/events/${event.id}`);
@@ -662,7 +665,7 @@ export async function reviewJoinRequestAction(
         url: input.decision === "APPROVED" ? `/events/${eventId}` : "/dashboard",
       },
     ]);
-    void dispatchPendingPushNotifications(25).catch(() => undefined);
+    await dispatchPendingPushNotifications(25).catch(() => undefined);
 
     revalidatePath(`/events/${eventId}`);
     revalidatePath(`/events/${eventId}/members`);

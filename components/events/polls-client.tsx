@@ -74,6 +74,26 @@ export function PollsClient({
     Record<string, string[] | undefined>
   >({});
   const [votingId, setVotingId] = React.useState<string | null>(null);
+  const [closedOverrides, setClosedOverrides] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [deletedPollIds, setDeletedPollIds] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [busyPollIds, setBusyPollIds] = React.useState<Record<string, boolean>>(
+    {},
+  );
+
+  const visiblePolls = React.useMemo(
+    () =>
+      polls
+        .filter((p) => !deletedPollIds[p.id])
+        .map((p) => ({
+          ...p,
+          isClosed: closedOverrides[p.id] ?? p.isClosed,
+        })),
+    [polls, deletedPollIds, closedOverrides],
+  );
 
   function toggleChoice(poll: PollRecord, optionId: string) {
     setDraftSelections((prev) => {
@@ -152,18 +172,55 @@ export function PollsClient({
   }
 
   async function handleToggleClose(poll: PollRecord) {
-    const res = await toggleClosePollAction(eventId, poll.id, !poll.isClosed);
+    if (busyPollIds[poll.id]) return;
+    const nextClosed = !poll.isClosed;
+    const prev = closedOverrides[poll.id];
+
+    setClosedOverrides((s) => ({ ...s, [poll.id]: nextClosed }));
+    setBusyPollIds((s) => ({ ...s, [poll.id]: true }));
+
+    const res = await toggleClosePollAction(eventId, poll.id, nextClosed);
+
+    setBusyPollIds((s) => {
+      const next = { ...s };
+      delete next[poll.id];
+      return next;
+    });
+
     if (!res.ok) {
+      setClosedOverrides((s) => {
+        const next = { ...s };
+        if (prev !== undefined) next[poll.id] = prev;
+        else delete next[poll.id];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
-    toast.success(poll.isClosed ? "Poll reopened" : "Poll closed");
+    toast.success(nextClosed ? "Poll closed" : "Poll reopened");
     router.refresh();
   }
 
   async function handleDelete(pollId: string) {
+    if (busyPollIds[pollId]) return;
+
+    setDeletedPollIds((s) => ({ ...s, [pollId]: true }));
+    setBusyPollIds((s) => ({ ...s, [pollId]: true }));
+
     const res = await deletePollAction(eventId, pollId);
+
+    setBusyPollIds((s) => {
+      const next = { ...s };
+      delete next[pollId];
+      return next;
+    });
+
     if (!res.ok) {
+      setDeletedPollIds((s) => {
+        const next = { ...s };
+        delete next[pollId];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
@@ -188,7 +245,7 @@ export function PollsClient({
         )}
       </div>
 
-      {polls.length === 0 ? (
+      {visiblePolls.length === 0 ? (
         <Card className="border-dashed bg-[#13151b]">
           <CardContent className="flex flex-col items-center justify-center py-14 text-center">
             <BarChart3 className="mb-3 h-8 w-8 text-orange-400" />
@@ -202,7 +259,8 @@ export function PollsClient({
         </Card>
       ) : (
         <div className="grid gap-5 lg:grid-cols-2">
-          {polls.map((poll) => {
+          {visiblePolls.map((poll) => {
+            const isBusy = Boolean(busyPollIds[poll.id]);
             const deadlinePassed =
               poll.closesAt && new Date(poll.closesAt) < new Date();
             const locked = Boolean(poll.isClosed || deadlinePassed);
@@ -240,11 +298,14 @@ export function PollsClient({
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
+                          disabled={isBusy}
                           onClick={() => handleToggleClose(poll)}
                           title={poll.isClosed ? "Reopen poll" : "Close poll"}
-                          className="rounded-lg p-1.5 text-zinc-400 hover:bg-secondary hover:text-white cursor-pointer"
+                          className="rounded-lg p-1.5 text-zinc-400 hover:bg-secondary hover:text-white disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
                         >
-                          {poll.isClosed ? (
+                          {isBusy ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : poll.isClosed ? (
                             <Unlock className="h-4 w-4" />
                           ) : (
                             <Lock className="h-4 w-4" />
@@ -252,9 +313,10 @@ export function PollsClient({
                         </button>
                         <button
                           type="button"
+                          disabled={isBusy}
                           onClick={() => handleDelete(poll.id)}
                           title="Delete poll"
-                          className="rounded-lg p-1.5 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
+                          className="rounded-lg p-1.5 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

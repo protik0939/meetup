@@ -148,11 +148,31 @@ export function MembersClient({
     null,
   );
   const [removingBusy, setRemovingBusy] = React.useState(false);
+  const [revokingId, setRevokingId] = React.useState<string | null>(null);
+  const [revokedInvIds, setRevokedInvIds] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [handledReqIds, setHandledReqIds] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [removedMemberIds, setRemovedMemberIds] = React.useState<
+    Record<string, boolean>
+  >({});
+
+  const visibleMembers = React.useMemo(
+    () => members.filter((m) => !removedMemberIds[m.id]),
+    [members, removedMemberIds],
+  );
+  const visibleJoinRequests = React.useMemo(
+    () => joinRequests.filter((r) => !handledReqIds[r.id]),
+    [joinRequests, handledReqIds],
+  );
 
   async function handleReviewJoinRequest(
     requestId: string,
     decision: "APPROVED" | "REJECTED",
   ) {
+    if (reviewingReqId) return;
     setReviewingReqId(requestId);
     const res = await reviewJoinRequestAction(eventId, {
       requestId,
@@ -163,6 +183,7 @@ export function MembersClient({
       toast.error(res.error);
       return;
     }
+    setHandledReqIds((prev) => ({ ...prev, [requestId]: true }));
     toast.success(
       decision === "APPROVED"
         ? "Member approved & notified via push notification!"
@@ -232,11 +253,15 @@ export function MembersClient({
   }
 
   async function handleRevoke(invitationId: string) {
+    if (revokingId) return;
+    setRevokingId(invitationId);
     const res = await revokeInvitationAction(eventId, invitationId);
+    setRevokingId(null);
     if (!res.ok) {
       toast.error(res.error);
       return;
     }
+    setRevokedInvIds((prev) => ({ ...prev, [invitationId]: true }));
     toast.success("Invitation link revoked");
     router.refresh();
   }
@@ -280,7 +305,10 @@ export function MembersClient({
       return;
     }
     setRemovingMember(null);
-    toast.success(isSelf ? "You left the event" : `Removed ${m.name} from the event`);
+    setRemovedMemberIds((prev) => ({ ...prev, [m.id]: true }));
+    toast.success(
+      isSelf ? "You left the event" : `Removed ${m.name} from the event`,
+    );
     if (isSelf) {
       router.push("/dashboard");
     } else {
@@ -319,12 +347,12 @@ export function MembersClient({
       </div>
 
       {/* Pending Public Event Join Requests (Event Creator / Admin Approval) */}
-      {canApproveJoinRequests && joinRequests.length > 0 && (
+      {canApproveJoinRequests && visibleJoinRequests.length > 0 && (
         <Card className="border-orange-500/40 bg-gradient-to-r from-orange-500/10 via-[#13151b] to-[#13151b]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Clock className="h-4 w-4 text-orange-400" />
-              Pending Join Requests ({joinRequests.length})
+              Pending Join Requests ({visibleJoinRequests.length})
             </CardTitle>
             <CardDescription>
               Approve users to grant workspace access and send them an automatic
@@ -332,7 +360,7 @@ export function MembersClient({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {joinRequests.map((req) => (
+            {visibleJoinRequests.map((req) => (
               <div
                 key={req.id}
                 className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-[#0f1116] p-4 sm:flex-row sm:items-center"
@@ -453,16 +481,16 @@ export function MembersClient({
       {/* Active Member Roster */}
       <Card className="bg-[#13151b]">
         <CardHeader>
-          <CardTitle>Event Members ({members.length})</CardTitle>
+          <CardTitle>Event Members ({visibleMembers.length})</CardTitle>
           <CardDescription>
-            Going: {members.filter((m) => m.rsvpStatus === "GOING").length} •
-            Maybe: {members.filter((m) => m.rsvpStatus === "MAYBE").length} •
+            Going: {visibleMembers.filter((m) => m.rsvpStatus === "GOING").length} •
+            Maybe: {visibleMembers.filter((m) => m.rsvpStatus === "MAYBE").length} •
             Not Going:{" "}
-            {members.filter((m) => m.rsvpStatus === "NOT_GOING").length}
+            {visibleMembers.filter((m) => m.rsvpStatus === "NOT_GOING").length}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          {members.map((m) => {
+          {visibleMembers.map((m) => {
             const isSelf = m.userId === currentUserId;
             const canEditThisMember =
               canManageMembers &&
@@ -596,11 +624,14 @@ export function MembersClient({
               </p>
             ) : (
               invitations.map((inv) => {
+                const isRevoked = Boolean(
+                  inv.revokedAt || revokedInvIds[inv.id],
+                );
                 const expired =
                   inv.expiresAt && new Date(inv.expiresAt) < new Date();
                 const maxed =
                   inv.maxUses !== null && inv.usesCount >= inv.maxUses;
-                const inactive = Boolean(inv.revokedAt || expired || maxed);
+                const inactive = Boolean(isRevoked || expired || maxed);
 
                 return (
                   <div
@@ -610,7 +641,7 @@ export function MembersClient({
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge variant={inactive ? "destructive" : "success"}>
-                          {inv.revokedAt
+                          {isRevoked
                             ? "Revoked"
                             : expired
                               ? "Expired"
@@ -650,10 +681,15 @@ export function MembersClient({
                         <Button
                           size="sm"
                           variant="ghost"
+                          disabled={revokingId === inv.id}
                           className="text-red-400 hover:bg-red-500/15"
                           onClick={() => handleRevoke(inv.id)}
                         >
-                          <Ban className="h-3.5 w-3.5" />
+                          {revokingId === inv.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Ban className="h-3.5 w-3.5" />
+                          )}
                           Revoke
                         </Button>
                       </div>

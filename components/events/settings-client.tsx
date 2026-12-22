@@ -146,17 +146,43 @@ export function EventSettingsClient({
   const [remImagePubId, setRemImagePubId] = React.useState("");
   const [addingReminder, setAddingReminder] = React.useState(false);
 
-  // Delete confirmation
+  // Delete confirmation & optimistic busy states
   const [deleteConfirm, setDeleteConfirm] = React.useState("");
   const [deleting, setDeleting] = React.useState(false);
+  const [moduleOverrides, setModuleOverrides] = React.useState<
+    Partial<Record<ModuleKey, boolean>>
+  >({});
+  const [togglingModule, setTogglingModule] = React.useState<ModuleKey | null>(
+    null,
+  );
+  const [savingFieldId, setSavingFieldId] = React.useState<string | null>(null);
+  const [deletingFieldId, setDeletingFieldId] = React.useState<string | null>(
+    null,
+  );
+  const [deletedFieldIds, setDeletedFieldIds] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [deletingReminderId, setDeletingReminderId] = React.useState<
+    string | null
+  >(null);
+  const [deletedReminderIds, setDeletedReminderIds] = React.useState<
+    Record<string, boolean>
+  >({});
 
   const fieldDrafts = React.useMemo(
     () =>
-      customFields.map((f) => ({
-        ...f,
-        ...(fieldEdits[f.id] ?? {}),
-      })),
-    [customFields, fieldEdits],
+      customFields
+        .filter((f) => !deletedFieldIds[f.id])
+        .map((f) => ({
+          ...f,
+          ...(fieldEdits[f.id] ?? {}),
+        })),
+    [customFields, fieldEdits, deletedFieldIds],
+  );
+
+  const visibleReminders = React.useMemo(
+    () => reminders.filter((r) => !deletedReminderIds[r.id]),
+    [reminders, deletedReminderIds],
   );
 
   function updateFieldDraft(id: string, patch: Partial<CustomFieldRecord>) {
@@ -194,8 +220,21 @@ export function EventSettingsClient({
   }
 
   async function handleToggleModule(key: ModuleKey, next: boolean) {
+    if (togglingModule === key) return;
+    const prev = moduleOverrides[key];
+    setModuleOverrides((s) => ({ ...s, [key]: next }));
+    setTogglingModule(key);
+
     const res = await toggleEventModuleAction(event.id, key, next);
+
+    setTogglingModule(null);
     if (!res.ok) {
+      setModuleOverrides((s) => {
+        const copy = { ...s };
+        if (prev !== undefined) copy[key] = prev;
+        else delete copy[key];
+        return copy;
+      });
       toast.error(res.error);
       return;
     }
@@ -224,12 +263,15 @@ export function EventSettingsClient({
   }
 
   async function handleSaveField(field: CustomFieldRecord) {
+    if (savingFieldId) return;
+    setSavingFieldId(field.id);
     const res = await updateCustomFieldAction(event.id, {
       id: field.id,
       label: field.label,
       section: field.section,
       value: field.value,
     });
+    setSavingFieldId(null);
     if (!res.ok) {
       toast.error(res.error);
       return;
@@ -239,8 +281,17 @@ export function EventSettingsClient({
   }
 
   async function handleDeleteField(id: string) {
+    if (deletingFieldId) return;
+    setDeletedFieldIds((s) => ({ ...s, [id]: true }));
+    setDeletingFieldId(id);
     const res = await deleteCustomFieldAction(event.id, id);
+    setDeletingFieldId(null);
     if (!res.ok) {
+      setDeletedFieldIds((s) => {
+        const next = { ...s };
+        delete next[id];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
@@ -278,8 +329,17 @@ export function EventSettingsClient({
   }
 
   async function handleDeleteReminder(reminderId: string) {
+    if (deletingReminderId) return;
+    setDeletedReminderIds((s) => ({ ...s, [reminderId]: true }));
+    setDeletingReminderId(reminderId);
     const res = await deleteEventReminderAction(event.id, reminderId);
+    setDeletingReminderId(null);
     if (!res.ok) {
+      setDeletedReminderIds((s) => {
+        const next = { ...s };
+        delete next[reminderId];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
@@ -330,7 +390,9 @@ export function EventSettingsClient({
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
             {MODULE_DEFINITIONS.map((mod) => {
-              const checked = mod.required || enabledSet.has(mod.key);
+              const checked =
+                mod.required ||
+                (moduleOverrides[mod.key] ?? enabledSet.has(mod.key));
               return (
                 <div
                   key={mod.key}
@@ -356,7 +418,7 @@ export function EventSettingsClient({
                   </div>
                   <Switch
                     checked={checked}
-                    disabled={mod.required}
+                    disabled={mod.required || togglingModule === mod.key}
                     onCheckedChange={(val) => handleToggleModule(mod.key, val)}
                   />
                 </div>
@@ -598,19 +660,29 @@ export function EventSettingsClient({
                         type="button"
                         size="sm"
                         variant="secondary"
+                        disabled={savingFieldId === field.id}
                         onClick={() => handleSaveField(field)}
                       >
-                        <Save className="h-3.5 w-3.5" />
+                        {savingFieldId === field.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Save className="h-3.5 w-3.5" />
+                        )}
                         Save Field
                       </Button>
                       <Button
                         type="button"
                         size="sm"
                         variant="ghost"
+                        disabled={deletingFieldId === field.id}
                         className="text-red-400 hover:bg-red-500/15"
                         onClick={() => handleDeleteField(field.id)}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        {deletingFieldId === field.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
                         Remove
                       </Button>
                     </div>
@@ -699,9 +771,9 @@ export function EventSettingsClient({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            {reminders.length > 0 && (
+            {visibleReminders.length > 0 && (
               <div className="space-y-3">
-                {reminders.map((rem) => (
+                {visibleReminders.map((rem) => (
                   <div
                     key={rem.id}
                     className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-[#0f1116] p-4 sm:flex-row sm:items-center"
@@ -741,10 +813,15 @@ export function EventSettingsClient({
                       type="button"
                       size="sm"
                       variant="ghost"
+                      disabled={deletingReminderId === rem.id}
                       className="self-end text-red-400 hover:bg-red-500/15 sm:self-center"
                       onClick={() => handleDeleteReminder(rem.id)}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      {deletingReminderId === rem.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3.5 w-3.5" />
+                      )}
                       Remove
                     </Button>
                   </div>

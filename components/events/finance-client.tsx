@@ -133,13 +133,41 @@ export function FinanceClient({
   const [expReceiptPubId, setExpReceiptPubId] = React.useState("");
   const [submittingExp, setSubmittingExp] = React.useState(false);
 
-  const verifiedPool = payments
+  // Optimistic overlays + double-tap guards
+  const [paymentStatusOverrides, setPaymentStatusOverrides] = React.useState<
+    Record<string, PaymentStatus>
+  >({});
+  const [busyPaymentIds, setBusyPaymentIds] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [deletedExpenseIds, setDeletedExpenseIds] = React.useState<
+    Record<string, boolean>
+  >({});
+  const [busyExpenseIds, setBusyExpenseIds] = React.useState<
+    Record<string, boolean>
+  >({});
+
+  const visiblePayments = React.useMemo(
+    () =>
+      payments.map((p) => ({
+        ...p,
+        status: paymentStatusOverrides[p.id] ?? p.status,
+      })),
+    [payments, paymentStatusOverrides],
+  );
+
+  const visibleExpenses = React.useMemo(
+    () => expenses.filter((e) => !deletedExpenseIds[e.id]),
+    [expenses, deletedExpenseIds],
+  );
+
+  const verifiedPool = visiblePayments
     .filter((p) => p.status === "VERIFIED")
     .reduce((acc, p) => acc + p.amount, 0);
-  const pendingPool = payments
+  const pendingPool = visiblePayments
     .filter((p) => p.status === "PENDING")
     .reduce((acc, p) => acc + p.amount, 0);
-  const totalExpenses = expenses.reduce((acc, e) => acc + e.amount, 0);
+  const totalExpenses = visibleExpenses.reduce((acc, e) => acc + e.amount, 0);
   const remainingPool = verifiedPool - totalExpenses;
 
   const overviewChartData = [
@@ -151,11 +179,11 @@ export function FinanceClient({
 
   const categoryBreakdown = React.useMemo(() => {
     const map = new Map<string, number>();
-    for (const exp of expenses) {
+    for (const exp of visibleExpenses) {
       map.set(exp.category, (map.get(exp.category) ?? 0) + exp.amount);
     }
     return Array.from(map.entries()).map(([name, value]) => ({ name, value }));
-  }, [expenses]);
+  }, [visibleExpenses]);
 
   async function handleSubmitPayment(e: React.FormEvent) {
     e.preventDefault();
@@ -200,13 +228,32 @@ export function FinanceClient({
     paymentId: string,
     decision: "VERIFIED" | "REJECTED",
   ) {
+    if (busyPaymentIds[paymentId]) return;
+    const prev = paymentStatusOverrides[paymentId];
+
+    setPaymentStatusOverrides((s) => ({ ...s, [paymentId]: decision }));
+    setBusyPaymentIds((s) => ({ ...s, [paymentId]: true }));
+
     const res = await verifyPaymentAction(eventId, {
       paymentId,
       decision,
       rejectionReason:
         decision === "REJECTED" ? "Could not verify payment receipt" : "",
     });
+
+    setBusyPaymentIds((s) => {
+      const next = { ...s };
+      delete next[paymentId];
+      return next;
+    });
+
     if (!res.ok) {
+      setPaymentStatusOverrides((s) => {
+        const next = { ...s };
+        if (prev) next[paymentId] = prev;
+        else delete next[paymentId];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
@@ -258,8 +305,24 @@ export function FinanceClient({
   }
 
   async function handleDeleteExpense(expenseId: string) {
+    if (busyExpenseIds[expenseId]) return;
+    setDeletedExpenseIds((s) => ({ ...s, [expenseId]: true }));
+    setBusyExpenseIds((s) => ({ ...s, [expenseId]: true }));
+
     const res = await deleteExpenseAction(eventId, expenseId);
+
+    setBusyExpenseIds((s) => {
+      const next = { ...s };
+      delete next[expenseId];
+      return next;
+    });
+
     if (!res.ok) {
+      setDeletedExpenseIds((s) => {
+        const next = { ...s };
+        delete next[expenseId];
+        return next;
+      });
       toast.error(res.error);
       return;
     }
@@ -334,7 +397,7 @@ export function FinanceClient({
               {formatCurrency(totalExpenses, currency)}
             </p>
             <p className="mt-1 text-xs text-zinc-500">
-              Across {expenses.length} recorded items
+              Across {visibleExpenses.length} recorded items
             </p>
           </CardContent>
         </Card>
@@ -506,18 +569,22 @@ export function FinanceClient({
         {/* Contribution Submissions */}
         <Card className="bg-[#13151b]">
           <CardHeader>
-            <CardTitle>Contributions & Verification ({payments.length})</CardTitle>
+            <CardTitle>
+              Contributions & Verification ({visiblePayments.length})
+            </CardTitle>
             <CardDescription>
               Member payment submissions and uploaded screenshots
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {payments.length === 0 ? (
+            {visiblePayments.length === 0 ? (
               <p className="py-6 text-center text-xs text-zinc-500">
                 No contributions submitted yet.
               </p>
             ) : (
-              payments.map((p) => (
+              visiblePayments.map((p) => {
+                const isBusy = Boolean(busyPaymentIds[p.id]);
+                return (
                 <div
                   key={p.id}
                   className="space-y-2.5 rounded-xl border border-border bg-[#0f1116] p-4"
@@ -581,14 +648,20 @@ export function FinanceClient({
                       <div className="flex items-center gap-1.5">
                         <Button
                           size="sm"
+                          disabled={isBusy}
                           onClick={() => handleVerify(p.id, "VERIFIED")}
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {isBusy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          )}
                           Verify
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
+                          disabled={isBusy}
                           className="text-red-400 hover:bg-red-500/15"
                           onClick={() => handleVerify(p.id, "REJECTED")}
                         >
@@ -599,7 +672,8 @@ export function FinanceClient({
                     )}
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </CardContent>
         </Card>
@@ -607,18 +681,20 @@ export function FinanceClient({
         {/* Expenses List */}
         <Card className="bg-[#13151b]">
           <CardHeader>
-            <CardTitle>Recorded Expenses ({expenses.length})</CardTitle>
+            <CardTitle>Recorded Expenses ({visibleExpenses.length})</CardTitle>
             <CardDescription>
               Track vendor bills, supplies, venues, and receipts
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {expenses.length === 0 ? (
+            {visibleExpenses.length === 0 ? (
               <p className="py-6 text-center text-xs text-zinc-500">
                 No expenses logged yet.
               </p>
             ) : (
-              expenses.map((exp) => (
+              visibleExpenses.map((exp) => {
+                const expBusy = Boolean(busyExpenseIds[exp.id]);
+                return (
                 <div
                   key={exp.id}
                   className="flex items-start justify-between gap-3 rounded-xl border border-border bg-[#0f1116] p-4"
@@ -659,16 +735,22 @@ export function FinanceClient({
                     {canManageFinance && (
                       <button
                         type="button"
+                        disabled={expBusy}
                         onClick={() => handleDeleteExpense(exp.id)}
-                        className="rounded-md p-1 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
+                        className="rounded-md p-1 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
                         title="Delete expense"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        {expBusy ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
                       </button>
                     )}
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </CardContent>
         </Card>
