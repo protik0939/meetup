@@ -51,3 +51,20 @@ Supports any gathering—BBQ Parties, Birthdays, Weddings, Picnics, Tours & Trip
    pnpm build
    pnpm start
    ```
+
+---
+
+## Deploying to Netlify
+
+The project includes a pre-configured `netlify.toml` (Next.js Runtime, PWA Service Worker headers, security headers, and automatic `prisma generate && next build`).
+
+1. Push the repository to GitHub/GitLab/Bitbucket and import it in **Netlify** (**Add new site → Import an existing project**).
+2. Netlify will automatically read `netlify.toml`:
+   - **Build command:** `pnpm run build`
+   - **Publish directory:** `.next`
+   - **Node version:** `22`
+3. Add all environment variables from `.env.example` under **Site configuration → Environment variables**, updating:
+   - `BETTER_AUTH_URL="https://<your-site>.netlify.app"`
+   - `NEXT_PUBLIC_APP_URL="https://<your-site>.netlify.app"`
+4. Configure **cron-job.org** to hit `https://<your-site>.netlify.app/api/cron/notifications` every 1 minute with header `Authorization: Bearer <CRON_SECRET>`.
+

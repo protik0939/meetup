@@ -4,6 +4,24 @@ import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/prisma";
 import { sendVerificationEmail } from "@/lib/mailer";
 
+const resolvedBaseURL =
+  process.env.BETTER_AUTH_URL ??
+  process.env.URL ??
+  process.env.DEPLOY_PRIME_URL ??
+  process.env.NEXT_PUBLIC_APP_URL ??
+  "http://localhost:3000";
+
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      resolvedBaseURL,
+      process.env.URL,
+      process.env.DEPLOY_PRIME_URL,
+      process.env.NEXT_PUBLIC_APP_URL,
+    ].filter((origin): origin is string => Boolean(origin && origin.startsWith("http"))),
+  ),
+);
+
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
@@ -11,10 +29,8 @@ export const auth = betterAuth({
   secret:
     process.env.BETTER_AUTH_SECRET ??
     "dev-fallback-secret-change-in-production-32chars",
-  baseURL:
-    process.env.BETTER_AUTH_URL ??
-    process.env.NEXT_PUBLIC_APP_URL ??
-    "http://localhost:3000",
+  baseURL: resolvedBaseURL,
+  trustedOrigins,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
