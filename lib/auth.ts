@@ -4,10 +4,17 @@ import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/prisma";
 import { sendVerificationEmail } from "@/lib/mailer";
 
+const vercelOrigin = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : undefined;
+const vercelProdOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : undefined;
+
 const resolvedBaseURL =
   process.env.BETTER_AUTH_URL ??
-  process.env.URL ??
-  process.env.DEPLOY_PRIME_URL ??
+  vercelProdOrigin ??
+  vercelOrigin ??
   process.env.NEXT_PUBLIC_APP_URL ??
   "http://localhost:3000";
 
@@ -15,10 +22,12 @@ const trustedOrigins = Array.from(
   new Set(
     [
       resolvedBaseURL,
-      process.env.URL,
-      process.env.DEPLOY_PRIME_URL,
+      vercelProdOrigin,
+      vercelOrigin,
       process.env.NEXT_PUBLIC_APP_URL,
-    ].filter((origin): origin is string => Boolean(origin && origin.startsWith("http"))),
+    ].filter((origin): origin is string =>
+      Boolean(origin && origin.startsWith("http")),
+    ),
   ),
 );
 

@@ -5,16 +5,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   serverExternalPackages: ["pg", "cloudinary", "nodemailer"],
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
+    unoptimized: true,
   },
   turbopack: {
     rules: {

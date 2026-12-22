@@ -54,17 +54,16 @@ Supports any gathering—BBQ Parties, Birthdays, Weddings, Picnics, Tours & Trip
 
 ---
 
-## Deploying to Netlify
+## Deploying to Vercel
 
-The project includes a pre-configured `netlify.toml` (Next.js Runtime, PWA Service Worker headers, security headers, and automatic `prisma generate && next build`).
+The project includes `vercel.json` (PWA Service Worker & manifest headers), `images: { unoptimized: true }` (to avoid Vercel Image Optimization quota limits), and automatic `prisma generate && next build`.
 
-1. Push the repository to GitHub/GitLab/Bitbucket and import it in **Netlify** (**Add new site → Import an existing project**).
-2. Netlify will automatically read `netlify.toml`:
+1. Import the repository in **Vercel** (**Add New → Project**).
+2. Vercel auto-detects Next.js + `pnpm`:
    - **Build command:** `pnpm run build`
-   - **Publish directory:** `.next`
-   - **Node version:** `22`
-3. Add all environment variables from `.env.example` under **Site configuration → Environment variables**, updating:
-   - `BETTER_AUTH_URL="https://<your-site>.netlify.app"`
-   - `NEXT_PUBLIC_APP_URL="https://<your-site>.netlify.app"`
-4. Configure **cron-job.org** to hit `https://<your-site>.netlify.app/api/cron/notifications` every 1 minute with header `Authorization: Bearer <CRON_SECRET>`.
+   - **Install command:** `pnpm install`
+3. Add all environment variables from `.env.example` under **Project Settings → Environment Variables**, updating:
+   - `BETTER_AUTH_URL="https://<your-project>.vercel.app"`
+   - `NEXT_PUBLIC_APP_URL="https://<your-project>.vercel.app"`
+4. Configure **cron-job.org** to hit `https://<your-project>.vercel.app/api/cron/notifications` every 1 minute with header `Authorization: Bearer <CRON_SECRET>`.
 

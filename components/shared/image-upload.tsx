@@ -36,7 +36,7 @@ export function ImageUpload({
     setUploading(true);
     setStatusLabel("Compressing...");
     try {
-      const { file, originalBytes, compressedBytes } =
+      const { file, originalBytes, compressedBytes, format } =
         await compressImageClientSide(rawFile, purpose);
 
       setStatusLabel("Uploading...");
@@ -64,7 +64,7 @@ export function ImageUpload({
       onChange(data.url, data.publicId);
       setUrlDraft(data.url);
       toast.success(
-        `Uploaded (${formatFileSize(originalBytes)} → ${formatFileSize(compressedBytes)})`,
+        `Uploaded ${format.toUpperCase()} (${formatFileSize(originalBytes)} → ${formatFileSize(compressedBytes)})`,
       );
     } catch {
       toast.error("Could not compress or upload image");
@@ -96,7 +96,7 @@ export function ImageUpload({
       <input
         ref={fileRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
+        accept="image/avif,image/webp,image/jpeg,image/png,image/gif"
         onChange={handleFileChange}
         className="hidden"
       />

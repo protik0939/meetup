@@ -2,6 +2,7 @@ export interface CompressedImageResult {
   file: File;
   originalBytes: number;
   compressedBytes: number;
+  format: "avif" | "webp" | "jpeg" | "original";
 }
 
 const TARGET_MAX_BYTES = 95 * 1024; // Aim under 100 KB
@@ -28,20 +29,39 @@ function canvasToBlob(
   quality: number,
 ): Promise<Blob | null> {
   return new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob), mimeType, quality);
+    try {
+      canvas.toBlob((blob) => resolve(blob), mimeType, quality);
+    } catch {
+      resolve(null);
+    }
   });
 }
 
-async function detectPreferredMime(canvas: HTMLCanvasElement): Promise<string> {
-  const test = await canvasToBlob(canvas, "image/webp", 0.5);
-  if (test && test.type === "image/webp") {
-    return "image/webp";
+/**
+ * Picks the highest-efficiency format supported by the user's browser canvas encoder:
+ * 1. image/avif (smallest file size)
+ * 2. image/webp
+ * 3. image/jpeg
+ */
+async function detectPreferredMime(canvas: HTMLCanvasElement): Promise<{
+  mimeType: string;
+  format: "avif" | "webp" | "jpeg";
+}> {
+  const avifTest = await canvasToBlob(canvas, "image/avif", 0.5);
+  if (avifTest && avifTest.type === "image/avif" && avifTest.size > 0) {
+    return { mimeType: "image/avif", format: "avif" };
   }
-  return "image/jpeg";
+
+  const webpTest = await canvasToBlob(canvas, "image/webp", 0.5);
+  if (webpTest && webpTest.type === "image/webp" && webpTest.size > 0) {
+    return { mimeType: "image/webp", format: "webp" };
+  }
+
+  return { mimeType: "image/jpeg", format: "jpeg" };
 }
 
-function replaceExtension(filename: string, mimeType: string): string {
-  const ext = mimeType === "image/webp" ? "webp" : "jpg";
+function replaceExtension(filename: string, format: "avif" | "webp" | "jpeg"): string {
+  const ext = format === "jpeg" ? "jpg" : format;
   const base = filename.replace(/\.[^/.]+$/, "") || "image";
   return `${base}.${ext}`;
 }
@@ -53,8 +73,8 @@ export function formatFileSize(bytes: number): string {
 }
 
 /**
- * Compresses an image file client-side using HTML5 Canvas, targeting < 100 KB
- * by iteratively tuning WebP/JPEG quality and dimensions.
+ * Compresses and converts an image client-side to AVIF (with WebP/JPEG fallback),
+ * iteratively tuning quality and dimensions to get as low as possible (< 100 KB).
  */
 export async function compressImageClientSide(
   file: File,
@@ -63,10 +83,9 @@ export async function compressImageClientSide(
 ): Promise<CompressedImageResult> {
   const originalBytes = file.size;
 
-  // Decode image via browser Image element
   const img = await loadImageElement(file);
   const initialMaxDim =
-    purpose === "avatar" ? 512 : purpose === "receipt" ? 1200 : 1280;
+    purpose === "avatar" ? 480 : purpose === "receipt" ? 1100 : 1200;
 
   let maxDim = Math.min(
     initialMaxDim,
@@ -76,16 +95,23 @@ export async function compressImageClientSide(
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return { file, originalBytes, compressedBytes: originalBytes };
+    return {
+      file,
+      originalBytes,
+      compressedBytes: originalBytes,
+      format: "original",
+    };
   }
 
-  // Tiny probe to pick WebP if supported, else JPEG
-  canvas.width = 2;
-  canvas.height = 2;
-  const mimeType = await detectPreferredMime(canvas);
+  // Probe supported encoder on a small test canvas
+  canvas.width = 4;
+  canvas.height = 4;
+  ctx.fillStyle = "#f97316";
+  ctx.fillRect(0, 0, 4, 4);
+  const { mimeType, format } = await detectPreferredMime(canvas);
 
   let bestBlob: Blob | null = null;
-  const qualitySteps = [0.78, 0.62, 0.48, 0.36, 0.26, 0.18, 0.12];
+  const qualitySteps = [0.7, 0.55, 0.42, 0.32, 0.24, 0.16, 0.1];
 
   for (let scalePass = 0; scalePass < 5; scalePass++) {
     const scale = Math.min(
@@ -99,7 +125,6 @@ export async function compressImageClientSide(
     canvas.height = height;
     ctx.clearRect(0, 0, width, height);
 
-    // White background fallback for JPEG transparency
     if (mimeType === "image/jpeg") {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, width, height);
@@ -111,7 +136,7 @@ export async function compressImageClientSide(
 
     for (const q of qualitySteps) {
       const blob = await canvasToBlob(canvas, mimeType, q);
-      if (!blob) continue;
+      if (!blob || blob.size === 0) continue;
 
       if (!bestBlob || blob.size < bestBlob.size) {
         bestBlob = blob;
@@ -120,35 +145,40 @@ export async function compressImageClientSide(
       if (blob.size <= targetMaxBytes) {
         const compressedFile = new File(
           [blob],
-          replaceExtension(file.name, mimeType),
+          replaceExtension(file.name, format),
           { type: mimeType, lastModified: Date.now() },
         );
         return {
           file: compressedFile,
           originalBytes,
           compressedBytes: compressedFile.size,
+          format,
         };
       }
     }
 
-    // Reduce dimensions by 25% for next pass (down to 280px minimum)
-    if (maxDim <= 280) break;
-    maxDim = Math.max(280, Math.round(maxDim * 0.75));
+    if (maxDim <= 260) break;
+    maxDim = Math.max(260, Math.round(maxDim * 0.72));
   }
 
-  // Return the smallest compressed version achieved (or original if original was already smaller)
   if (bestBlob && bestBlob.size < originalBytes) {
     const compressedFile = new File(
       [bestBlob],
-      replaceExtension(file.name, mimeType),
+      replaceExtension(file.name, format),
       { type: mimeType, lastModified: Date.now() },
     );
     return {
       file: compressedFile,
       originalBytes,
       compressedBytes: compressedFile.size,
+      format,
     };
   }
 
-  return { file, originalBytes, compressedBytes: originalBytes };
+  return {
+    file,
+    originalBytes,
+    compressedBytes: originalBytes,
+    format: "original",
+  };
 }

@@ -1,9 +1,10 @@
 import { v2 as cloudinary } from "cloudinary";
 
 const ALLOWED_MIME_TYPES = new Set([
+  "image/avif",
+  "image/webp",
   "image/jpeg",
   "image/png",
-  "image/webp",
   "image/gif",
 ]);
 
@@ -37,7 +38,7 @@ function getConfiguredCloudinary() {
 
 export function validateImageFile(file: File): string | null {
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
-    return "Unsupported file format. Please upload JPG, PNG, WEBP, or GIF.";
+    return "Unsupported file format. Please upload AVIF, WEBP, JPG, PNG, or GIF.";
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return "File exceeds the 8MB size limit.";
