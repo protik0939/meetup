@@ -1,4 +1,4 @@
-# Meetup — Universal Event Management Platform
+# Meetuply — Universal Event Management Platform
 
 A modern, multi-user, modular Event Management SaaS platform built with **Next.js 16 (App Router & Cache Components)**, **TypeScript**, **Tailwind CSS v4**, **Prisma 7 + Neon PostgreSQL**, **Better Auth**, **Zod**, **Cloudinary**, and **Recharts**.
 

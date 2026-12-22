@@ -16,7 +16,7 @@ export function PwaInstallButton({ compact = false }: { compact?: boolean }) {
   async function handleClick() {
     const outcome = await promptInstall();
     if (outcome === "accepted") {
-      toast.success("Installing Meetup app...");
+      toast.success("Installing Meetuply app...");
     } else if (outcome === "ios" || outcome === "unavailable") {
       setGuideOpen(true);
     }
@@ -27,8 +27,8 @@ export function PwaInstallButton({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         onClick={handleClick}
-        title="Install Meetup App"
-        aria-label="Install Meetup App"
+        title="Install Meetuply App"
+        aria-label="Install Meetuply App"
         className={
           compact
             ? "flex h-9 w-9 items-center justify-center rounded-xl border border-orange-500/35 bg-orange-500/12 text-orange-300 transition-colors hover:bg-orange-500/20 hover:text-orange-200 cursor-pointer"
@@ -42,8 +42,8 @@ export function PwaInstallButton({ compact = false }: { compact?: boolean }) {
       <Modal
         open={guideOpen}
         onClose={() => setGuideOpen(false)}
-        title="Install Meetup App"
-        description="Use Meetup like a native app with full offline access and push notifications."
+        title="Install Meetuply App"
+        description="Use Meetuply like a native app with full offline access and push notifications."
       >
         <div className="space-y-4 text-sm text-zinc-300">
           {isIos ? (
@@ -57,12 +57,12 @@ export function PwaInstallButton({ compact = false }: { compact?: boolean }) {
               </li>
               <li>
                 Tap <strong>Add</strong> in the top-right corner to install{" "}
-                <strong>Meetup</strong>.
+                <strong>Meetuply</strong>.
               </li>
             </ol>
           ) : canPromptInstall ? (
             <p className="text-xs text-zinc-400">
-              Click the button below to install Meetup directly on your device.
+              Click the button below to install Meetuply directly on your device.
             </p>
           ) : (
             <ol className="list-decimal space-y-2 pl-5 text-xs leading-relaxed text-zinc-300">
@@ -71,11 +71,11 @@ export function PwaInstallButton({ compact = false }: { compact?: boolean }) {
                 look for the install icon in the address bar.
               </li>
               <li>
-                Select <strong>Install Meetup</strong> or{" "}
+                Select <strong>Install Meetuply</strong> or{" "}
                 <strong>Add to Home Screen</strong>.
               </li>
               <li>
-                Once installed, Meetup opens in full-screen app mode and caches
+                Once installed, Meetuply opens in full-screen app mode and caches
                 pages for offline usage.
               </li>
             </ol>

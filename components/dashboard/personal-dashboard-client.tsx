@@ -139,7 +139,7 @@ export function PersonalDashboardClient({
     }
 
     if (!/^[A-Za-z0-9_-]{8,}$/.test(token)) {
-      toast.error("Paste a valid Meetup invitation link or token.");
+      toast.error("Paste a valid Meetuply invitation link or token.");
       return;
     }
 

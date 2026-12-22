@@ -220,7 +220,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="border-t border-border/60 py-6 text-center text-xs text-zinc-500">
-        Meetup Universal Event Management Platform
+        Meetuply Universal Event Management Platform
       </footer>
     </div>
   );

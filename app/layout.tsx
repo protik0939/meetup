@@ -22,10 +22,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Meetup — Universal Event Management Platform",
+  title: "Meetuply — Universal Event Management Platform",
   description:
     "Plan, collaborate, split finances, assign tasks, run polls, and manage any event from backyard BBQs to global corporate offsites.",
-  applicationName: "Meetup",
+  applicationName: "Meetuply",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Meetup",
+    title: "Meetuply",
     startupImage: [
       {
         url: "/pwa/splash-640x1136.png",

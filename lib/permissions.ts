@@ -57,7 +57,7 @@ export async function requireApiSession() {
   }
   if (!session.user.emailVerified) {
     throw new AuthorizationError(
-      "Please verify your email address before accessing Meetup.",
+      "Please verify your email address before accessing Meetuply.",
       403,
     );
   }

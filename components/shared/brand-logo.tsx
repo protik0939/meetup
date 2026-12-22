@@ -26,14 +26,14 @@ export function BrandLogo({
     >
       <Image
         src="/Logo.png"
-        alt="Meetup logo"
+        alt="Meetuply logo"
         width={imgSize}
         height={imgSize}
         className="shrink-0 rounded-lg object-contain"
         priority
       />
       <span className={cn("font-bold tracking-tight text-white", textSize)}>
-        Meet<span className="text-orange-400">up</span>
+        Meet<span className="text-orange-400">uply</span>
       </span>
     </Link>
   );
