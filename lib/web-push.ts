@@ -12,6 +12,7 @@ export interface WebPushPayload {
   url?: string;
   icon?: string;
   badge?: string;
+  image?: string;
   tag?: string;
 }
 
@@ -200,6 +201,7 @@ export async function sendWebPush(
         url: payload.url ?? "/dashboard",
         icon: payload.icon ?? "/Logo.png",
         badge: payload.badge ?? "/Logo.png",
+        image: payload.image ?? undefined,
         tag: payload.tag ?? "meetup-notification",
       }),
     );

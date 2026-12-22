@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { format } from "date-fns";
+import { Bell, Clock, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   createCustomFieldAction,
@@ -12,7 +13,12 @@ import {
   updateCustomFieldAction,
   updateEventAction,
 } from "@/lib/actions/events";
+import {
+  createEventReminderAction,
+  deleteEventReminderAction,
+} from "@/lib/actions/reminders";
 import { CURRENCIES, MODULE_DEFINITIONS } from "@/lib/constants";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -30,6 +36,7 @@ import { ImageUpload } from "@/components/shared/image-upload";
 import type {
   CustomFieldType,
   EventStatus,
+  EventVisibility,
   ModuleKey,
 } from "@/generated/prisma/client";
 
@@ -41,10 +48,30 @@ export interface CustomFieldRecord {
   section: string;
 }
 
+export interface EventReminderRecord {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  scheduledAt: string;
+  sentAt: string | null;
+}
+
+const HOUR_SLOTS = Array.from({ length: 24 }, (_, hour) => {
+  const period = hour < 12 ? "AM" : "PM";
+  const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+  const label24 = String(hour).padStart(2, "0") + ":00";
+  return {
+    value: hour,
+    label: `${displayHour}:00 ${period} (${label24})`,
+  };
+});
+
 export function EventSettingsClient({
   event,
   enabledModules,
   customFields,
+  reminders = [],
   canUpdateEvent,
   canManageModules,
   canDeleteEvent,
@@ -63,9 +90,11 @@ export function EventSettingsClient({
     budget: number;
     currency: string;
     status: EventStatus;
+    visibility: EventVisibility;
   };
   enabledModules: ModuleKey[];
   customFields: CustomFieldRecord[];
+  reminders?: EventReminderRecord[];
   canUpdateEvent: boolean;
   canManageModules: boolean;
   canDeleteEvent: boolean;
@@ -93,6 +122,9 @@ export function EventSettingsClient({
   const [budget, setBudget] = React.useState(String(event.budget));
   const [currency, setCurrency] = React.useState(event.currency);
   const [status, setStatus] = React.useState<EventStatus>(event.status);
+  const [visibility, setVisibility] = React.useState<EventVisibility>(
+    event.visibility,
+  );
   const [savingEvent, setSavingEvent] = React.useState(false);
 
   // Custom Fields Drafts (per-field edits merged with server props)
@@ -104,6 +136,15 @@ export function EventSettingsClient({
   const [newType, setNewType] = React.useState<CustomFieldType>("TEXT");
   const [newValue, setNewValue] = React.useState("");
   const [addingField, setAddingField] = React.useState(false);
+
+  // Custom Reminder Scheduler State
+  const [remTitle, setRemTitle] = React.useState(`Reminder: ${event.title}`);
+  const [remDesc, setRemDesc] = React.useState("");
+  const [remDate, setRemDate] = React.useState(event.startDate.slice(0, 10));
+  const [remHour, setRemHour] = React.useState("9");
+  const [remImageUrl, setRemImageUrl] = React.useState("");
+  const [remImagePubId, setRemImagePubId] = React.useState("");
+  const [addingReminder, setAddingReminder] = React.useState(false);
 
   // Delete confirmation
   const [deleteConfirm, setDeleteConfirm] = React.useState("");
@@ -141,6 +182,7 @@ export function EventSettingsClient({
       budget: Number(budget) || 0,
       currency,
       status,
+      visibility,
     });
     setSavingEvent(false);
     if (!res.ok) {
@@ -203,6 +245,45 @@ export function EventSettingsClient({
       return;
     }
     toast.success("Custom field removed");
+    router.refresh();
+  }
+
+  async function handleCreateReminder(e: React.FormEvent) {
+    e.preventDefault();
+    if (!remDate) {
+      toast.error("Choose a reminder date.");
+      return;
+    }
+    const [year, month, day] = remDate.split("-").map(Number);
+    const scheduled = new Date(year, month - 1, day, Number(remHour), 0, 0, 0);
+
+    setAddingReminder(true);
+    const res = await createEventReminderAction(event.id, {
+      title: remTitle,
+      description: remDesc,
+      scheduledAt: scheduled.toISOString(),
+      imageUrl: remImageUrl,
+      imagePublicId: remImagePubId,
+    });
+    setAddingReminder(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success("Custom push reminder scheduled!");
+    setRemDesc("");
+    setRemImageUrl("");
+    setRemImagePubId("");
+    router.refresh();
+  }
+
+  async function handleDeleteReminder(reminderId: string) {
+    const res = await deleteEventReminderAction(event.id, reminderId);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success("Scheduled reminder removed");
     router.refresh();
   }
 
@@ -296,7 +377,7 @@ export function EventSettingsClient({
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSaveEvent} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label>Event Title *</Label>
                   <Input
@@ -317,6 +398,19 @@ export function EventSettingsClient({
                     <option value="ACTIVE">Active / Ongoing</option>
                     <option value="COMPLETED">Completed</option>
                     <option value="CANCELLED">Cancelled</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Visibility</Label>
+                  <select
+                    value={visibility}
+                    onChange={(e) =>
+                      setVisibility(e.target.value as EventVisibility)
+                    }
+                    className="flex h-10 w-full rounded-lg border border-input bg-[#0f1116] px-3 text-sm text-white"
+                  >
+                    <option value="PUBLIC">Public (Discoverable)</option>
+                    <option value="PRIVATE">Private (Invite Link Only)</option>
                   </select>
                 </div>
               </div>
@@ -582,6 +676,165 @@ export function EventSettingsClient({
                     <Plus className="h-3.5 w-3.5" />
                   )}
                   Add Custom Field
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Custom Scheduled Push Reminders (Hourly Cron) */}
+      {canUpdateEvent && (
+        <Card className="bg-[#13151b]">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bell className="h-4 w-4 text-orange-400" />
+              Scheduled Push Reminders (Hourly)
+            </CardTitle>
+            <CardDescription>
+              Schedule custom push notifications with your own title,
+              description, and image at any exact 1-hour slot before the event.
+              Delivered automatically to all members with RSVP status
+              &ldquo;Going&rdquo;.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {reminders.length > 0 && (
+              <div className="space-y-3">
+                {reminders.map((rem) => (
+                  <div
+                    key={rem.id}
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-[#0f1116] p-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex items-start gap-3">
+                      {rem.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={rem.imageUrl}
+                          alt={rem.title}
+                          className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover"
+                        />
+                      )}
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-white">
+                            {rem.title}
+                          </span>
+                          <Badge variant={rem.sentAt ? "success" : "warning"}>
+                            {rem.sentAt ? "Sent" : "Scheduled"}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-zinc-300">
+                          {rem.description}
+                        </p>
+                        <p className="inline-flex items-center gap-1 text-[11px] text-orange-300">
+                          <Clock className="h-3 w-3" />
+                          {format(
+                            new Date(rem.scheduledAt),
+                            "EEE, MMM d, yyyy • h:00 a",
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="self-end text-red-400 hover:bg-red-500/15 sm:self-center"
+                      onClick={() => handleDeleteReminder(rem.id)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Remove
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <form
+              onSubmit={handleCreateReminder}
+              className="space-y-4 rounded-xl border border-dashed border-zinc-700 bg-[#0f1116] p-4"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">
+                + Schedule New Push Reminder
+              </p>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>Notification Title *</Label>
+                  <Input
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    placeholder="Doors open in 2 hours!"
+                    value={remTitle}
+                    onChange={(e) => setRemTitle(e.target.value)}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="space-y-1.5">
+                    <Label>Reminder Date *</Label>
+                    <Input
+                      type="date"
+                      required
+                      max={event.startDate.slice(0, 10)}
+                      value={remDate}
+                      onChange={(e) => setRemDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Hour Slot *</Label>
+                    <select
+                      value={remHour}
+                      onChange={(e) => setRemHour(e.target.value)}
+                      className="flex h-10 w-full rounded-lg border border-input bg-[#13151b] px-2.5 text-sm text-white"
+                    >
+                      {HOUR_SLOTS.map((slot) => (
+                        <option key={slot.value} value={slot.value}>
+                          {slot.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Notification Description *</Label>
+                <Textarea
+                  required
+                  minLength={2}
+                  maxLength={500}
+                  placeholder="Don't forget to bring your jacket and check the parking map before leaving!"
+                  value={remDesc}
+                  onChange={(e) => setRemDesc(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Notification Banner Image (Optional)</Label>
+                <ImageUpload
+                  value={remImageUrl}
+                  onChange={(url, pubId) => {
+                    setRemImageUrl(url);
+                    setRemImagePubId(pubId ?? "");
+                  }}
+                  purpose="cover"
+                  eventId={event.id}
+                  label="Upload Reminder Image"
+                />
+              </div>
+
+              <div className="flex justify-end">
+                <Button type="submit" size="sm" disabled={addingReminder}>
+                  {addingReminder ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                  Schedule Reminder
                 </Button>
               </div>
             </form>

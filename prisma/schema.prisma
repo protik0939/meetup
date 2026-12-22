@@ -15,6 +15,11 @@ enum EventStatus {
   CANCELLED
 }
 
+enum EventVisibility {
+  PUBLIC
+  PRIVATE
+}
+
 enum SystemRole {
   USER
   SUPER_ADMIN
@@ -87,6 +92,7 @@ enum AnnouncementPriority {
 }
 
 enum NotificationType {
+  NEW_EVENT
   EVENT_REMINDER
   TASK_DUE
   POLL_CLOSING
@@ -140,6 +146,7 @@ model User {
   activityLogs          ActivityLog[]      @relation("ActivityActor")
   pushSubscriptions     PushSubscription[]
   notifications         Notification[]
+  createdReminders      EventReminder[]    @relation("ReminderCreator")
 
   @@map("user")
 }
@@ -227,10 +234,11 @@ model Event {
   endDate            DateTime?
   location           String?
   locationUrl        String?
-  budget             Float         @default(0)
-  currency           String        @default("USD")
-  status             EventStatus   @default(PLANNING)
-  settings           Json          @default("{}")
+  budget             Float           @default(0)
+  currency           String          @default("USD")
+  status             EventStatus     @default(PLANNING)
+  visibility         EventVisibility @default(PUBLIC)
+  settings           Json            @default("{}")
   ownerId            String
   owner              User          @relation("EventOwner", fields: [ownerId], references: [id], onDelete: Cascade)
 
@@ -247,6 +255,7 @@ model Event {
   announcements      Announcement[]
   activityLogs       ActivityLog[]
   notifications      Notification[]
+  reminders          EventReminder[]
 
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
@@ -255,6 +264,7 @@ model Event {
   @@index([categoryId])
   @@index([startDate])
   @@index([status])
+  @@index([visibility])
   @@map("event")
 }
 
@@ -607,6 +617,7 @@ model Notification {
   type       NotificationType @default(SYSTEM)
   title      String
   body       String
+  imageUrl   String?
   url        String           @default("/dashboard")
   dedupeKey  String?          @unique
   readAt     DateTime?
@@ -617,4 +628,24 @@ model Notification {
   @@index([userId, readAt])
   @@index([pushSentAt])
   @@map("notification")
+}
+
+model EventReminder {
+  id            String    @id @default(cuid())
+  eventId       String
+  event         Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title         String
+  description   String
+  imageUrl      String?
+  imagePublicId String?
+  scheduledAt   DateTime
+  sentAt        DateTime?
+  createdById   String
+  createdBy     User      @relation("ReminderCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([eventId])
+  @@index([scheduledAt, sentAt])
+  @@map("event_reminder")
 }

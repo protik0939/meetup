@@ -20,6 +20,10 @@ import {
 } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
 import { logActivity } from "@/lib/activity";
+import {
+  dispatchPendingPushNotifications,
+  queueNotifications,
+} from "@/lib/notifications";
 import { EventRoleType, ModuleKey } from "@/generated/prisma/client";
 
 export type ActionResult<T = undefined> =
@@ -126,6 +130,7 @@ export async function createEventAction(
           budget: data.budget,
           currency: data.currency,
           status: data.status,
+          visibility: data.visibility,
           ownerId: session.user.id,
         },
       });
@@ -213,6 +218,31 @@ export async function createEventAction(
       return event;
     });
 
+    if (created.visibility === "PUBLIC") {
+      const allUsers = await prisma.user.findMany({
+        where: {
+          emailVerified: true,
+          id: { not: session.user.id },
+        },
+        select: { id: true },
+      });
+
+      if (allUsers.length > 0) {
+        await queueNotifications(
+          allUsers.map((u) => ({
+            userId: u.id,
+            eventId: created.id,
+            type: "NEW_EVENT",
+            title: `New Public Event: ${created.title}`,
+            body: `${session.user.name} created "${created.title}"${created.location ? ` at ${created.location}` : ""}. Tap to view & join!`,
+            url: `/events/${created.id}`,
+            dedupeKey: `new-public-event:${created.id}:${u.id}`,
+          })),
+        );
+        void dispatchPendingPushNotifications(200).catch(() => undefined);
+      }
+    }
+
     revalidatePath("/dashboard");
     return { ok: true, data: { eventId: created.id, slug: created.slug } };
   } catch (err) {
@@ -250,6 +280,7 @@ export async function updateEventAction(
         budget: data.budget,
         currency: data.currency,
         status: data.status,
+        visibility: data.visibility,
       },
     });
 

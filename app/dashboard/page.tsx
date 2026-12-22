@@ -19,7 +19,7 @@ async function DashboardData() {
   const userId = session.user.id;
   const userEmail = session.user.email.toLowerCase();
 
-  const [memberships, pendingInvitations] = await Promise.all([
+  const [memberships, pendingInvitations, allPublicEvents] = await Promise.all([
     prisma.eventMember.findMany({
       where: { userId },
       include: {
@@ -51,6 +51,18 @@ async function DashboardData() {
       orderBy: { createdAt: "desc" },
       take: 10,
     }),
+    prisma.event.findMany({
+      where: {
+        visibility: "PUBLIC",
+        status: { not: "CANCELLED" },
+      },
+      include: {
+        category: true,
+        _count: { select: { members: true } },
+      },
+      orderBy: { startDate: "asc" },
+      take: 50,
+    }),
   ]);
 
   const memberEventIds = new Set(memberships.map((m) => m.eventId));
@@ -81,6 +93,7 @@ async function DashboardData() {
     budget: m.event.budget,
     currency: m.event.currency,
     status: m.event.status,
+    visibility: m.event.visibility,
     categoryName:
       m.event.customCategoryName ||
       m.event.category?.name ||
@@ -146,6 +159,7 @@ async function DashboardData() {
       budget: ev.budget,
       currency: ev.currency,
       status: ev.status,
+      visibility: ev.visibility,
       categoryName:
         ev.customCategoryName || ev.category?.name || "Custom Event",
       categoryIcon: ev.category?.icon || "Sparkles",
@@ -159,6 +173,32 @@ async function DashboardData() {
     }),
   );
 
+  const publicDiscoverEvents: DashboardEventSummary[] = allPublicEvents
+    .filter((ev) => !memberEventIds.has(ev.id))
+    .map((ev) => ({
+      id: ev.id,
+      slug: ev.slug,
+      title: ev.title,
+      description: ev.description,
+      coverImage: ev.coverImage,
+      startDate: ev.startDate.toISOString(),
+      location: ev.location,
+      budget: ev.budget,
+      currency: ev.currency,
+      status: ev.status,
+      visibility: ev.visibility,
+      categoryName:
+        ev.customCategoryName || ev.category?.name || "Custom Event",
+      categoryIcon: ev.category?.icon || "Sparkles",
+      role: "MEMBER",
+      canManage: false,
+      memberCount: ev._count.members,
+      isUpcoming:
+        isFutureDate(ev.startDate) &&
+        ev.status !== "CANCELLED" &&
+        ev.status !== "COMPLETED",
+    }));
+
   return (
     <div className="flex min-h-screen flex-col bg-[#0b0c0f]">
       <TopNavbar user={session.user} />
@@ -168,6 +208,7 @@ async function DashboardData() {
           isSuperAdmin={superAdmin}
           totalPlatformUsers={totalPlatformUsers}
           platformEvents={platformEvents}
+          publicEvents={publicDiscoverEvents}
           events={events}
           pendingInvites={pendingInvites}
           recentActivities={recentActivities}

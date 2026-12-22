@@ -67,6 +67,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Remove top padding on CardContent only when preceded by CardHeader */
+@layer components {
+  [data-slot="card-header"] + [data-slot="card-content"] {
+    padding-top: 0;
+  }
+}
+
 /* Subtle custom scrollbars for dark charcoal UI */
 ::-webkit-scrollbar {
   width: 8px;

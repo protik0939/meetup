@@ -402,3 +402,65 @@ export async function updateMyRsvpAction(
     return { ok: false, error: formatError(err) };
   }
 }
+
+export async function joinPublicEventAction(
+  eventId: string,
+): Promise<ActionResult<{ eventId: string }>> {
+  try {
+    const session = await requireApiSession();
+    const event = await prisma.event.findUnique({
+      where: { id: eventId },
+      select: { id: true, title: true, visibility: true },
+    });
+
+    if (!event) {
+      return { ok: false, error: "Event not found." };
+    }
+    if (event.visibility !== "PUBLIC") {
+      return {
+        ok: false,
+        error: "This is a private event and can only be joined via an invitation link.",
+      };
+    }
+
+    const existing = await prisma.eventMember.findUnique({
+      where: {
+        eventId_userId: {
+          eventId: event.id,
+          userId: session.user.id,
+        },
+      },
+    });
+
+    if (existing) {
+      return { ok: true, data: { eventId: event.id } };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.eventMember.create({
+        data: {
+          eventId: event.id,
+          userId: session.user.id,
+          role: EventRoleType.MEMBER,
+          rsvpStatus: "GOING",
+        },
+      });
+
+      await tx.activityLog.create({
+        data: {
+          eventId: event.id,
+          actorId: session.user.id,
+          action: "member.joined_public",
+          entityType: "EventMember",
+          summary: `${session.user.name} joined public event "${event.title}"`,
+        },
+      });
+    });
+
+    revalidatePath(`/events/${event.id}`);
+    revalidatePath("/dashboard");
+    return { ok: true, data: { eventId: event.id } };
+  } catch (err) {
+    return { ok: false, error: formatError(err) };
+  }
+}

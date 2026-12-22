@@ -180,6 +180,7 @@ self.addEventListener("push", (event) => {
       body: data.body,
       icon: data.icon || "/Logo.png",
       badge: data.badge || "/Logo.png",
+      ...(data.image ? { image: data.image } : {}),
       tag: data.tag || "meetup-notification",
       data: { url: data.url || "/dashboard" },
     }),

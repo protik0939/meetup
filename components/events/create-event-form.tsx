@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Loader2, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Globe, Loader2, Lock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { createEventAction } from "@/lib/actions/events";
 import {
@@ -11,7 +11,7 @@ import {
   DEFAULT_CATEGORY_TEMPLATES,
   MODULE_DEFINITIONS,
 } from "@/lib/constants";
-import { ModuleKey } from "@/generated/prisma/enums";
+import { EventVisibility, ModuleKey } from "@/generated/prisma/enums";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -60,6 +60,9 @@ export function CreateEventForm({
   const [locationUrl, setLocationUrl] = React.useState("");
   const [budget, setBudget] = React.useState("0");
   const [currency, setCurrency] = React.useState("USD");
+  const [visibility, setVisibility] = React.useState<EventVisibility>(
+    EventVisibility.PUBLIC,
+  );
 
   const [enabledModules, setEnabledModules] = React.useState<ModuleKey[]>(
     categories[0]?.defaultModules?.length
@@ -112,6 +115,7 @@ export function CreateEventForm({
         budget: Number(budget) || 0,
         currency,
         status: "PLANNING",
+        visibility,
         enabledModules,
       });
 
@@ -229,6 +233,61 @@ export function CreateEventForm({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>Event Visibility *</Label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibility(EventVisibility.PUBLIC)}
+                  className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                    visibility === EventVisibility.PUBLIC
+                      ? "border-orange-500 bg-orange-500/12 text-white"
+                      : "border-border bg-[#0f1116] text-zinc-300 hover:border-zinc-700"
+                  }`}
+                >
+                  <Globe
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${
+                      visibility === EventVisibility.PUBLIC
+                        ? "text-orange-400"
+                        : "text-zinc-400"
+                    }`}
+                  />
+                  <div>
+                    <p className="text-sm font-semibold">Public Event</p>
+                    <p className="mt-0.5 text-xs text-zinc-400">
+                      Visible to all users, open to join, and notifies everyone
+                      on creation.
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setVisibility(EventVisibility.PRIVATE)}
+                  className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                    visibility === EventVisibility.PRIVATE
+                      ? "border-orange-500 bg-orange-500/12 text-white"
+                      : "border-border bg-[#0f1116] text-zinc-300 hover:border-zinc-700"
+                  }`}
+                >
+                  <Lock
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${
+                      visibility === EventVisibility.PRIVATE
+                        ? "text-orange-400"
+                        : "text-zinc-400"
+                    }`}
+                  />
+                  <div>
+                    <p className="text-sm font-semibold">Private Event</p>
+                    <p className="mt-0.5 text-xs text-zinc-400">
+                      Hidden from public discovery; members can only join via
+                      invitation link.
+                    </p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
             <div className="space-y-1.5">
               <Label htmlFor="title">Event Name *</Label>
               <Input

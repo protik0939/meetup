@@ -19,7 +19,10 @@ import {
   votePollSchema,
 } from "@/lib/validators";
 import { logActivity } from "@/lib/activity";
-import { queueNotifications } from "@/lib/notifications";
+import {
+  dispatchPendingPushNotifications,
+  queueNotifications,
+} from "@/lib/notifications";
 import { ModuleKey } from "@/generated/prisma/client";
 import type { ActionResult } from "@/lib/actions/events";
 
@@ -81,6 +84,7 @@ export async function createTaskAction(
           url: `/events/${eventId}/tasks`,
         },
       ]);
+      void dispatchPendingPushNotifications(25).catch(() => undefined);
     }
 
     revalidatePath(`/events/${eventId}`);
@@ -406,6 +410,24 @@ export async function createPollAction(
       summary: `${session.user.name} created poll "${poll.question}"`,
     });
 
+    const pollMembers = await prisma.eventMember.findMany({
+      where: { eventId, userId: { not: session.user.id } },
+      select: { userId: true },
+    });
+    if (pollMembers.length > 0) {
+      await queueNotifications(
+        pollMembers.map((m) => ({
+          userId: m.userId,
+          eventId,
+          type: "POLL_CLOSING",
+          title: `New Poll: ${poll.question}`,
+          body: `${session.user.name} started a poll. Cast your vote!`,
+          url: `/events/${eventId}/polls`,
+        })),
+      );
+      void dispatchPendingPushNotifications(100).catch(() => undefined);
+    }
+
     revalidatePath(`/events/${eventId}`);
     revalidatePath(`/events/${eventId}/polls`);
     return { ok: true };
@@ -602,6 +624,7 @@ export async function createAnnouncementAction(
           url: `/events/${eventId}/announcements`,
         })),
       );
+      void dispatchPendingPushNotifications(100).catch(() => undefined);
     }
 
     revalidatePath(`/events/${eventId}`);

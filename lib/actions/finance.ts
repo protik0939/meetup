@@ -14,7 +14,10 @@ import {
   verifyPaymentSchema,
 } from "@/lib/validators";
 import { ModuleKey } from "@/generated/prisma/client";
-import { queueNotifications } from "@/lib/notifications";
+import {
+  dispatchPendingPushNotifications,
+  queueNotifications,
+} from "@/lib/notifications";
 import type { ActionResult } from "@/lib/actions/events";
 
 function formatError(err: unknown): string {
@@ -166,6 +169,7 @@ export async function verifyPaymentAction(
           url: `/events/${eventId}/finance`,
         },
       ]);
+      void dispatchPendingPushNotifications(25).catch(() => undefined);
     }
 
     revalidatePath(`/events/${eventId}`);

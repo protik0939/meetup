@@ -420,7 +420,8 @@ export const ModelName = {
   AnnouncementRead: 'AnnouncementRead',
   ActivityLog: 'ActivityLog',
   PushSubscription: 'PushSubscription',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  EventReminder: 'EventReminder'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -436,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "eventCategory" | "event" | "permission" | "eventRole" | "eventMember" | "invitation" | "eventModule" | "eventCustomField" | "payment" | "expense" | "task" | "shoppingItem" | "poll" | "pollOption" | "pollVote" | "announcement" | "announcementRead" | "activityLog" | "pushSubscription" | "notification"
+    modelProps: "user" | "session" | "account" | "verification" | "eventCategory" | "event" | "permission" | "eventRole" | "eventMember" | "invitation" | "eventModule" | "eventCustomField" | "payment" | "expense" | "task" | "shoppingItem" | "poll" | "pollOption" | "pollVote" | "announcement" | "announcementRead" | "activityLog" | "pushSubscription" | "notification" | "eventReminder"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2216,6 +2217,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EventReminder: {
+      payload: Prisma.$EventReminderPayload<ExtArgs>
+      fields: Prisma.EventReminderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EventReminderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EventReminderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload>
+        }
+        findFirst: {
+          args: Prisma.EventReminderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EventReminderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload>
+        }
+        findMany: {
+          args: Prisma.EventReminderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload>[]
+        }
+        create: {
+          args: Prisma.EventReminderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload>
+        }
+        createMany: {
+          args: Prisma.EventReminderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EventReminderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload>[]
+        }
+        delete: {
+          args: Prisma.EventReminderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload>
+        }
+        update: {
+          args: Prisma.EventReminderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload>
+        }
+        deleteMany: {
+          args: Prisma.EventReminderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EventReminderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EventReminderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload>[]
+        }
+        upsert: {
+          args: Prisma.EventReminderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderPayload>
+        }
+        aggregate: {
+          args: Prisma.EventReminderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventReminder>
+        }
+        groupBy: {
+          args: Prisma.EventReminderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventReminderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EventReminderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventReminderCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2354,6 +2429,7 @@ export const EventScalarFieldEnum = {
   budget: 'budget',
   currency: 'currency',
   status: 'status',
+  visibility: 'visibility',
   settings: 'settings',
   ownerId: 'ownerId',
   createdAt: 'createdAt',
@@ -2638,6 +2714,7 @@ export const NotificationScalarFieldEnum = {
   type: 'type',
   title: 'title',
   body: 'body',
+  imageUrl: 'imageUrl',
   url: 'url',
   dedupeKey: 'dedupeKey',
   readAt: 'readAt',
@@ -2646,6 +2723,23 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const EventReminderScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  title: 'title',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  imagePublicId: 'imagePublicId',
+  scheduledAt: 'scheduledAt',
+  sentAt: 'sentAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventReminderScalarFieldEnum = (typeof EventReminderScalarFieldEnum)[keyof typeof EventReminderScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2782,6 +2876,20 @@ export type EnumEventStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'EventStatus[]'
  */
 export type ListEnumEventStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'EventVisibility'
+ */
+export type EnumEventVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventVisibility'>
+    
+
+
+/**
+ * Reference to a field of type 'EventVisibility[]'
+ */
+export type ListEnumEventVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventVisibility[]'>
     
 
 
@@ -3113,6 +3221,7 @@ export type GlobalOmitConfig = {
   activityLog?: Prisma.ActivityLogOmit
   pushSubscription?: Prisma.PushSubscriptionOmit
   notification?: Prisma.NotificationOmit
+  eventReminder?: Prisma.EventReminderOmit
 }
 
 /* Types for Logging */

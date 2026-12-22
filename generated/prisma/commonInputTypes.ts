@@ -234,6 +234,13 @@ export type EnumEventStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumEventStatusFilter<$PrismaModel> | $Enums.EventStatus
 }
 
+export type EnumEventVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventVisibility | Prisma.EnumEventVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.EventVisibility[] | Prisma.ListEnumEventVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EventVisibility[] | Prisma.ListEnumEventVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEventVisibilityFilter<$PrismaModel> | $Enums.EventVisibility
+}
+
 export type FloatWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
@@ -258,6 +265,16 @@ export type EnumEventStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEventStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEventStatusFilter<$PrismaModel>
+}
+
+export type EnumEventVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventVisibility | Prisma.EnumEventVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.EventVisibility[] | Prisma.ListEnumEventVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EventVisibility[] | Prisma.ListEnumEventVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEventVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.EventVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEventVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEventVisibilityFilter<$PrismaModel>
 }
 
 export type EnumModuleKeyFilter<$PrismaModel = never> = {
@@ -717,6 +734,13 @@ export type NestedEnumEventStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumEventStatusFilter<$PrismaModel> | $Enums.EventStatus
 }
 
+export type NestedEnumEventVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventVisibility | Prisma.EnumEventVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.EventVisibility[] | Prisma.ListEnumEventVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EventVisibility[] | Prisma.ListEnumEventVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEventVisibilityFilter<$PrismaModel> | $Enums.EventVisibility
+}
+
 export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
@@ -741,6 +765,16 @@ export type NestedEnumEventStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEventStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEventStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumEventVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EventVisibility | Prisma.EnumEventVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.EventVisibility[] | Prisma.ListEnumEventVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EventVisibility[] | Prisma.ListEnumEventVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEventVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.EventVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEventVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEventVisibilityFilter<$PrismaModel>
 }
 
 export type NestedEnumModuleKeyFilter<$PrismaModel = never> = {

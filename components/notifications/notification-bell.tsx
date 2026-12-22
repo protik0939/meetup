@@ -21,6 +21,7 @@ interface NotificationRecord {
   type: string;
   title: string;
   body: string;
+  imageUrl?: string | null;
   url: string;
   readAt: string | null;
   createdAt: string;
@@ -536,6 +537,14 @@ export function NotificationBell({
                         <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
                           {n.body}
                         </p>
+                        {n.imageUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={n.imageUrl}
+                            alt={n.title}
+                            className="mt-2 h-24 w-full rounded-lg border border-border object-cover"
+                          />
+                        )}
                       </div>
                     </button>
                   ))}

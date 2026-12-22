@@ -12,6 +12,7 @@ import { MODULE_DEFINITIONS } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { WorkspaceShell } from "@/components/events/workspace-shell";
+import { JoinPublicEventCard } from "@/components/events/join-public-event-card";
 
 async function WorkspaceLayoutInner({
   params,
@@ -28,6 +29,8 @@ async function WorkspaceLayoutInner({
       where: { id: eventId },
       include: {
         category: true,
+        owner: { select: { name: true } },
+        _count: { select: { members: true } },
         modules: {
           orderBy: { order: "asc" },
         },
@@ -35,6 +38,24 @@ async function WorkspaceLayoutInner({
     }),
     getEventMembership(eventId, session.user.id, isSuperAdmin(session.user)),
   ]);
+
+  if (event && !member && event.visibility === "PUBLIC") {
+    return (
+      <JoinPublicEventCard
+        eventId={event.id}
+        title={event.title}
+        description={event.description}
+        coverImage={event.coverImage}
+        categoryName={
+          event.customCategoryName || event.category?.name || "Custom Event"
+        }
+        startDate={event.startDate.toISOString()}
+        location={event.location}
+        ownerName={event.owner.name}
+        memberCount={event._count.members}
+      />
+    );
+  }
 
   if (!event || !member) {
     return (

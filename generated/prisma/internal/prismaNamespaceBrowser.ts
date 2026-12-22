@@ -74,7 +74,8 @@ export const ModelName = {
   AnnouncementRead: 'AnnouncementRead',
   ActivityLog: 'ActivityLog',
   PushSubscription: 'PushSubscription',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  EventReminder: 'EventReminder'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -192,6 +193,7 @@ export const EventScalarFieldEnum = {
   budget: 'budget',
   currency: 'currency',
   status: 'status',
+  visibility: 'visibility',
   settings: 'settings',
   ownerId: 'ownerId',
   createdAt: 'createdAt',
@@ -476,6 +478,7 @@ export const NotificationScalarFieldEnum = {
   type: 'type',
   title: 'title',
   body: 'body',
+  imageUrl: 'imageUrl',
   url: 'url',
   dedupeKey: 'dedupeKey',
   readAt: 'readAt',
@@ -484,6 +487,23 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const EventReminderScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  title: 'title',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  imagePublicId: 'imagePublicId',
+  scheduledAt: 'scheduledAt',
+  sentAt: 'sentAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventReminderScalarFieldEnum = (typeof EventReminderScalarFieldEnum)[keyof typeof EventReminderScalarFieldEnum]
 
 
 export const SortOrder = {

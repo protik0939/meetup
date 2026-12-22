@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   EventSettingsClient,
   type CustomFieldRecord,
+  type EventReminderRecord,
 } from "@/components/events/settings-client";
 
 export default async function EventSettingsPage({
@@ -49,6 +50,9 @@ export default async function EventSettingsPage({
       customFields: {
         orderBy: { order: "asc" },
       },
+      reminders: {
+        orderBy: { scheduledAt: "asc" },
+      },
     },
   });
 
@@ -67,6 +71,15 @@ export default async function EventSettingsPage({
     section: f.section,
   }));
 
+  const reminders: EventReminderRecord[] = event.reminders.map((r) => ({
+    id: r.id,
+    title: r.title,
+    description: r.description,
+    imageUrl: r.imageUrl ?? "",
+    scheduledAt: r.scheduledAt.toISOString(),
+    sentAt: r.sentAt ? r.sentAt.toISOString() : null,
+  }));
+
   return (
     <EventSettingsClient
       event={{
@@ -83,9 +96,11 @@ export default async function EventSettingsPage({
         budget: event.budget,
         currency: event.currency,
         status: event.status,
+        visibility: event.visibility,
       }}
       enabledModules={enabledModules}
       customFields={customFields}
+      reminders={reminders}
       canUpdateEvent={canUpdateEvent}
       canManageModules={canManageModules}
       canDeleteEvent={canDeleteEvent}

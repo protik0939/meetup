@@ -6,6 +6,8 @@ import {
   Calendar,
   CheckSquare,
   ExternalLink,
+  Globe,
+  Lock,
   MapPin,
   Megaphone,
   Settings,
@@ -148,6 +150,18 @@ export default async function EventOverviewPage({
                   {categoryName}
                 </Badge>
                 <Badge variant="secondary">{event.status}</Badge>
+                <Badge
+                  variant={
+                    event.visibility === "PUBLIC" ? "success" : "outline"
+                  }
+                >
+                  {event.visibility === "PUBLIC" ? (
+                    <Globe className="h-3 w-3" />
+                  ) : (
+                    <Lock className="h-3 w-3" />
+                  )}
+                  {event.visibility === "PUBLIC" ? "Public" : "Private"}
+                </Badge>
               </div>
               <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 {event.title}

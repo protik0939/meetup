@@ -8,6 +8,7 @@ export interface QueueNotificationInput {
   type: NotificationType;
   title: string;
   body: string;
+  imageUrl?: string | null;
   url: string;
   dedupeKey?: string;
 }
@@ -22,6 +23,7 @@ export async function queueNotifications(items: QueueNotificationInput[]) {
       type: item.type,
       title: item.title,
       body: item.body,
+      imageUrl: item.imageUrl ?? null,
       url: item.url,
       dedupeKey: item.dedupeKey ?? null,
     })),
@@ -103,6 +105,7 @@ export async function dispatchPendingPushNotifications(limit = 100) {
           url: notif.url,
           icon: "/Logo.png",
           badge: "/Logo.png",
+          image: notif.imageUrl ?? undefined,
           tag: notif.dedupeKey ?? notif.id,
         },
       );
@@ -146,10 +149,90 @@ export async function dispatchPendingPushNotifications(limit = 100) {
 }
 
 /**
- * Designed to run every 1 minute via cron-job.org.
- * Uses unique dedupeKey constraints so repeated minute-by-minute runs never send duplicates.
+ * Processes custom event reminders scheduled by event creators.
+ * Sends to all members with RSVP status "GOING" when scheduledAt <= now.
+ */
+export async function processScheduledEventReminders() {
+  const now = new Date();
+
+  const dueReminders = await prisma.eventReminder.findMany({
+    where: {
+      sentAt: null,
+      scheduledAt: { lte: now },
+      event: {
+        status: { not: "CANCELLED" },
+      },
+    },
+    include: {
+      event: {
+        select: {
+          id: true,
+          title: true,
+          members: {
+            where: { rsvpStatus: "GOING" },
+            select: { userId: true },
+          },
+        },
+      },
+    },
+    orderBy: { scheduledAt: "asc" },
+    take: 50,
+  });
+
+  if (dueReminders.length === 0) {
+    const dispatchResult = await dispatchPendingPushNotifications(150);
+    return {
+      ok: true,
+      remindersTriggered: 0,
+      notificationsQueued: 0,
+      ...dispatchResult,
+      timestamp: now.toISOString(),
+    };
+  }
+
+  const toQueue: QueueNotificationInput[] = [];
+  const processedReminderIds: string[] = [];
+
+  for (const reminder of dueReminders) {
+    processedReminderIds.push(reminder.id);
+    for (const member of reminder.event.members) {
+      toQueue.push({
+        userId: member.userId,
+        eventId: reminder.eventId,
+        type: "EVENT_REMINDER",
+        title: reminder.title,
+        body: reminder.description,
+        imageUrl: reminder.imageUrl,
+        url: `/events/${reminder.eventId}`,
+        dedupeKey: `custom-reminder:${reminder.id}:${member.userId}`,
+      });
+    }
+  }
+
+  const notificationsQueued = await queueNotifications(toQueue);
+
+  await prisma.eventReminder.updateMany({
+    where: { id: { in: processedReminderIds } },
+    data: { sentAt: now },
+  });
+
+  const dispatchResult = await dispatchPendingPushNotifications(200);
+
+  return {
+    ok: true,
+    remindersTriggered: processedReminderIds.length,
+    notificationsQueued,
+    ...dispatchResult,
+    timestamp: now.toISOString(),
+  };
+}
+
+/**
+ * Designed to run via cron-job.org.
+ * Uses unique dedupeKey constraints so repeated runs never send duplicates.
  */
 export async function runCronNotificationCheck() {
+  const customReminderResult = await processScheduledEventReminders();
   const now = new Date();
   const in15m = new Date(now.getTime() + 15 * 60 * 1000);
   const in1h = new Date(now.getTime() + 60 * 60 * 1000);
@@ -270,7 +353,8 @@ export async function runCronNotificationCheck() {
 
   return {
     ok: true,
-    queued: queuedCount,
+    customRemindersTriggered: customReminderResult.remindersTriggered,
+    queued: queuedCount + customReminderResult.notificationsQueued,
     ...dispatchResult,
     timestamp: now.toISOString(),
   };

@@ -4,6 +4,7 @@ import {
   CustomFieldType,
   EventRoleType,
   EventStatus,
+  EventVisibility,
   ExpenseSplitType,
   ModuleKey,
   RsvpStatus,
@@ -26,6 +27,7 @@ export const createEventSchema = z.object({
   budget: z.coerce.number().min(0, "Budget cannot be negative").default(0),
   currency: z.string().trim().min(3).max(5).default("USD"),
   status: z.nativeEnum(EventStatus).default(EventStatus.PLANNING),
+  visibility: z.nativeEnum(EventVisibility).default(EventVisibility.PUBLIC),
   enabledModules: z.array(z.nativeEnum(ModuleKey)).min(1),
 });
 
@@ -42,6 +44,7 @@ export const updateEventSchema = z.object({
   budget: z.coerce.number().min(0).default(0),
   currency: z.string().trim().min(3).max(5).default("USD"),
   status: z.nativeEnum(EventStatus),
+  visibility: z.nativeEnum(EventVisibility).default(EventVisibility.PUBLIC),
 });
 
 export const createCustomFieldSchema = z.object({

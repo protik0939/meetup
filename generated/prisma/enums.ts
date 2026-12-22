@@ -20,6 +20,14 @@ export const EventStatus = {
 export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus]
 
 
+export const EventVisibility = {
+  PUBLIC: 'PUBLIC',
+  PRIVATE: 'PRIVATE'
+} as const
+
+export type EventVisibility = (typeof EventVisibility)[keyof typeof EventVisibility]
+
+
 export const SystemRole = {
   USER: 'USER',
   SUPER_ADMIN: 'SUPER_ADMIN'
@@ -122,6 +130,7 @@ export type AnnouncementPriority = (typeof AnnouncementPriority)[keyof typeof An
 
 
 export const NotificationType = {
+  NEW_EVENT: 'NEW_EVENT',
   EVENT_REMINDER: 'EVENT_REMINDER',
   TASK_DUE: 'TASK_DUE',
   POLL_CLOSING: 'POLL_CLOSING',

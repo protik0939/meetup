@@ -50,6 +50,7 @@ export type EventMinAggregateOutputType = {
   budget: number | null
   currency: string | null
   status: $Enums.EventStatus | null
+  visibility: $Enums.EventVisibility | null
   ownerId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -71,6 +72,7 @@ export type EventMaxAggregateOutputType = {
   budget: number | null
   currency: string | null
   status: $Enums.EventStatus | null
+  visibility: $Enums.EventVisibility | null
   ownerId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -92,6 +94,7 @@ export type EventCountAggregateOutputType = {
   budget: number
   currency: number
   status: number
+  visibility: number
   settings: number
   ownerId: number
   createdAt: number
@@ -124,6 +127,7 @@ export type EventMinAggregateInputType = {
   budget?: true
   currency?: true
   status?: true
+  visibility?: true
   ownerId?: true
   createdAt?: true
   updatedAt?: true
@@ -145,6 +149,7 @@ export type EventMaxAggregateInputType = {
   budget?: true
   currency?: true
   status?: true
+  visibility?: true
   ownerId?: true
   createdAt?: true
   updatedAt?: true
@@ -166,6 +171,7 @@ export type EventCountAggregateInputType = {
   budget?: true
   currency?: true
   status?: true
+  visibility?: true
   settings?: true
   ownerId?: true
   createdAt?: true
@@ -275,6 +281,7 @@ export type EventGroupByOutputType = {
   budget: number
   currency: string
   status: $Enums.EventStatus
+  visibility: $Enums.EventVisibility
   settings: runtime.JsonValue
   ownerId: string
   createdAt: Date
@@ -320,6 +327,7 @@ export type EventWhereInput = {
   budget?: Prisma.FloatFilter<"Event"> | number
   currency?: Prisma.StringFilter<"Event"> | string
   status?: Prisma.EnumEventStatusFilter<"Event"> | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFilter<"Event"> | $Enums.EventVisibility
   settings?: Prisma.JsonFilter<"Event">
   ownerId?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -339,6 +347,7 @@ export type EventWhereInput = {
   announcements?: Prisma.AnnouncementListRelationFilter
   activityLogs?: Prisma.ActivityLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  reminders?: Prisma.EventReminderListRelationFilter
 }
 
 export type EventOrderByWithRelationInput = {
@@ -357,6 +366,7 @@ export type EventOrderByWithRelationInput = {
   budget?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   settings?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -376,6 +386,7 @@ export type EventOrderByWithRelationInput = {
   announcements?: Prisma.AnnouncementOrderByRelationAggregateInput
   activityLogs?: Prisma.ActivityLogOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  reminders?: Prisma.EventReminderOrderByRelationAggregateInput
 }
 
 export type EventWhereUniqueInput = Prisma.AtLeast<{
@@ -397,6 +408,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   budget?: Prisma.FloatFilter<"Event"> | number
   currency?: Prisma.StringFilter<"Event"> | string
   status?: Prisma.EnumEventStatusFilter<"Event"> | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFilter<"Event"> | $Enums.EventVisibility
   settings?: Prisma.JsonFilter<"Event">
   ownerId?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -416,6 +428,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   announcements?: Prisma.AnnouncementListRelationFilter
   activityLogs?: Prisma.ActivityLogListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  reminders?: Prisma.EventReminderListRelationFilter
 }, "id" | "slug">
 
 export type EventOrderByWithAggregationInput = {
@@ -434,6 +447,7 @@ export type EventOrderByWithAggregationInput = {
   budget?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   settings?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -464,6 +478,7 @@ export type EventScalarWhereWithAggregatesInput = {
   budget?: Prisma.FloatWithAggregatesFilter<"Event"> | number
   currency?: Prisma.StringWithAggregatesFilter<"Event"> | string
   status?: Prisma.EnumEventStatusWithAggregatesFilter<"Event"> | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityWithAggregatesFilter<"Event"> | $Enums.EventVisibility
   settings?: Prisma.JsonWithAggregatesFilter<"Event">
   ownerId?: Prisma.StringWithAggregatesFilter<"Event"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
@@ -485,6 +500,7 @@ export type EventCreateInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -503,6 +519,7 @@ export type EventCreateInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateInput = {
@@ -521,6 +538,7 @@ export type EventUncheckedCreateInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -538,6 +556,7 @@ export type EventUncheckedCreateInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventUpdateInput = {
@@ -555,6 +574,7 @@ export type EventUpdateInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -573,6 +593,7 @@ export type EventUpdateInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateInput = {
@@ -591,6 +612,7 @@ export type EventUncheckedUpdateInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -608,6 +630,7 @@ export type EventUncheckedUpdateInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateManyInput = {
@@ -626,6 +649,7 @@ export type EventCreateManyInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -647,6 +671,7 @@ export type EventUpdateManyMutationInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -668,6 +693,7 @@ export type EventUncheckedUpdateManyInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -700,6 +726,7 @@ export type EventCountOrderByAggregateInput = {
   budget?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   settings?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -726,6 +753,7 @@ export type EventMaxOrderByAggregateInput = {
   budget?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -747,6 +775,7 @@ export type EventMinOrderByAggregateInput = {
   budget?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -860,6 +889,10 @@ export type FloatFieldUpdateOperationsInput = {
 
 export type EnumEventStatusFieldUpdateOperationsInput = {
   set?: $Enums.EventStatus
+}
+
+export type EnumEventVisibilityFieldUpdateOperationsInput = {
+  set?: $Enums.EventVisibility
 }
 
 export type EventCreateNestedOneWithoutRolesInput = {
@@ -1046,6 +1079,20 @@ export type EventUpdateOneWithoutNotificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EventUpdateToOneWithWhereWithoutNotificationsInput, Prisma.EventUpdateWithoutNotificationsInput>, Prisma.EventUncheckedUpdateWithoutNotificationsInput>
 }
 
+export type EventCreateNestedOneWithoutRemindersInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutRemindersInput, Prisma.EventUncheckedCreateWithoutRemindersInput>
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutRemindersInput
+  connect?: Prisma.EventWhereUniqueInput
+}
+
+export type EventUpdateOneRequiredWithoutRemindersNestedInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutRemindersInput, Prisma.EventUncheckedCreateWithoutRemindersInput>
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutRemindersInput
+  upsert?: Prisma.EventUpsertWithoutRemindersInput
+  connect?: Prisma.EventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EventUpdateToOneWithWhereWithoutRemindersInput, Prisma.EventUpdateWithoutRemindersInput>, Prisma.EventUncheckedUpdateWithoutRemindersInput>
+}
+
 export type EventCreateWithoutOwnerInput = {
   id?: string
   slug: string
@@ -1061,6 +1108,7 @@ export type EventCreateWithoutOwnerInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1078,6 +1126,7 @@ export type EventCreateWithoutOwnerInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutOwnerInput = {
@@ -1096,6 +1145,7 @@ export type EventUncheckedCreateWithoutOwnerInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1112,6 +1162,7 @@ export type EventUncheckedCreateWithoutOwnerInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutOwnerInput = {
@@ -1159,6 +1210,7 @@ export type EventScalarWhereInput = {
   budget?: Prisma.FloatFilter<"Event"> | number
   currency?: Prisma.StringFilter<"Event"> | string
   status?: Prisma.EnumEventStatusFilter<"Event"> | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFilter<"Event"> | $Enums.EventVisibility
   settings?: Prisma.JsonFilter<"Event">
   ownerId?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -1180,6 +1232,7 @@ export type EventCreateWithoutCategoryInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1197,6 +1250,7 @@ export type EventCreateWithoutCategoryInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutCategoryInput = {
@@ -1214,6 +1268,7 @@ export type EventUncheckedCreateWithoutCategoryInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -1231,6 +1286,7 @@ export type EventUncheckedCreateWithoutCategoryInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutCategoryInput = {
@@ -1274,6 +1330,7 @@ export type EventCreateWithoutRolesInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1291,6 +1348,7 @@ export type EventCreateWithoutRolesInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutRolesInput = {
@@ -1309,6 +1367,7 @@ export type EventUncheckedCreateWithoutRolesInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -1325,6 +1384,7 @@ export type EventUncheckedCreateWithoutRolesInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutRolesInput = {
@@ -1358,6 +1418,7 @@ export type EventUpdateWithoutRolesInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1375,6 +1436,7 @@ export type EventUpdateWithoutRolesInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutRolesInput = {
@@ -1393,6 +1455,7 @@ export type EventUncheckedUpdateWithoutRolesInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1409,6 +1472,7 @@ export type EventUncheckedUpdateWithoutRolesInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutMembersInput = {
@@ -1426,6 +1490,7 @@ export type EventCreateWithoutMembersInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1443,6 +1508,7 @@ export type EventCreateWithoutMembersInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutMembersInput = {
@@ -1461,6 +1527,7 @@ export type EventUncheckedCreateWithoutMembersInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -1477,6 +1544,7 @@ export type EventUncheckedCreateWithoutMembersInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutMembersInput = {
@@ -1510,6 +1578,7 @@ export type EventUpdateWithoutMembersInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1527,6 +1596,7 @@ export type EventUpdateWithoutMembersInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutMembersInput = {
@@ -1545,6 +1615,7 @@ export type EventUncheckedUpdateWithoutMembersInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1561,6 +1632,7 @@ export type EventUncheckedUpdateWithoutMembersInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutInvitationsInput = {
@@ -1578,6 +1650,7 @@ export type EventCreateWithoutInvitationsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1595,6 +1668,7 @@ export type EventCreateWithoutInvitationsInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutInvitationsInput = {
@@ -1613,6 +1687,7 @@ export type EventUncheckedCreateWithoutInvitationsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -1629,6 +1704,7 @@ export type EventUncheckedCreateWithoutInvitationsInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutInvitationsInput = {
@@ -1662,6 +1738,7 @@ export type EventUpdateWithoutInvitationsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1679,6 +1756,7 @@ export type EventUpdateWithoutInvitationsInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutInvitationsInput = {
@@ -1697,6 +1775,7 @@ export type EventUncheckedUpdateWithoutInvitationsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1713,6 +1792,7 @@ export type EventUncheckedUpdateWithoutInvitationsInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutModulesInput = {
@@ -1730,6 +1810,7 @@ export type EventCreateWithoutModulesInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1747,6 +1828,7 @@ export type EventCreateWithoutModulesInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutModulesInput = {
@@ -1765,6 +1847,7 @@ export type EventUncheckedCreateWithoutModulesInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -1781,6 +1864,7 @@ export type EventUncheckedCreateWithoutModulesInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutModulesInput = {
@@ -1814,6 +1898,7 @@ export type EventUpdateWithoutModulesInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1831,6 +1916,7 @@ export type EventUpdateWithoutModulesInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutModulesInput = {
@@ -1849,6 +1935,7 @@ export type EventUncheckedUpdateWithoutModulesInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1865,6 +1952,7 @@ export type EventUncheckedUpdateWithoutModulesInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutCustomFieldsInput = {
@@ -1882,6 +1970,7 @@ export type EventCreateWithoutCustomFieldsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1899,6 +1988,7 @@ export type EventCreateWithoutCustomFieldsInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutCustomFieldsInput = {
@@ -1917,6 +2007,7 @@ export type EventUncheckedCreateWithoutCustomFieldsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -1933,6 +2024,7 @@ export type EventUncheckedCreateWithoutCustomFieldsInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutCustomFieldsInput = {
@@ -1966,6 +2058,7 @@ export type EventUpdateWithoutCustomFieldsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1983,6 +2076,7 @@ export type EventUpdateWithoutCustomFieldsInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutCustomFieldsInput = {
@@ -2001,6 +2095,7 @@ export type EventUncheckedUpdateWithoutCustomFieldsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2017,6 +2112,7 @@ export type EventUncheckedUpdateWithoutCustomFieldsInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutPaymentsInput = {
@@ -2034,6 +2130,7 @@ export type EventCreateWithoutPaymentsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2051,6 +2148,7 @@ export type EventCreateWithoutPaymentsInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutPaymentsInput = {
@@ -2069,6 +2167,7 @@ export type EventUncheckedCreateWithoutPaymentsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -2085,6 +2184,7 @@ export type EventUncheckedCreateWithoutPaymentsInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutPaymentsInput = {
@@ -2118,6 +2218,7 @@ export type EventUpdateWithoutPaymentsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2135,6 +2236,7 @@ export type EventUpdateWithoutPaymentsInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutPaymentsInput = {
@@ -2153,6 +2255,7 @@ export type EventUncheckedUpdateWithoutPaymentsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2169,6 +2272,7 @@ export type EventUncheckedUpdateWithoutPaymentsInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutExpensesInput = {
@@ -2186,6 +2290,7 @@ export type EventCreateWithoutExpensesInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2203,6 +2308,7 @@ export type EventCreateWithoutExpensesInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutExpensesInput = {
@@ -2221,6 +2327,7 @@ export type EventUncheckedCreateWithoutExpensesInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -2237,6 +2344,7 @@ export type EventUncheckedCreateWithoutExpensesInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutExpensesInput = {
@@ -2270,6 +2378,7 @@ export type EventUpdateWithoutExpensesInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2287,6 +2396,7 @@ export type EventUpdateWithoutExpensesInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutExpensesInput = {
@@ -2305,6 +2415,7 @@ export type EventUncheckedUpdateWithoutExpensesInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2321,6 +2432,7 @@ export type EventUncheckedUpdateWithoutExpensesInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutTasksInput = {
@@ -2338,6 +2450,7 @@ export type EventCreateWithoutTasksInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2355,6 +2468,7 @@ export type EventCreateWithoutTasksInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutTasksInput = {
@@ -2373,6 +2487,7 @@ export type EventUncheckedCreateWithoutTasksInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -2389,6 +2504,7 @@ export type EventUncheckedCreateWithoutTasksInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutTasksInput = {
@@ -2422,6 +2538,7 @@ export type EventUpdateWithoutTasksInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2439,6 +2556,7 @@ export type EventUpdateWithoutTasksInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutTasksInput = {
@@ -2457,6 +2575,7 @@ export type EventUncheckedUpdateWithoutTasksInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2473,6 +2592,7 @@ export type EventUncheckedUpdateWithoutTasksInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutShoppingItemsInput = {
@@ -2490,6 +2610,7 @@ export type EventCreateWithoutShoppingItemsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2507,6 +2628,7 @@ export type EventCreateWithoutShoppingItemsInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutShoppingItemsInput = {
@@ -2525,6 +2647,7 @@ export type EventUncheckedCreateWithoutShoppingItemsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -2541,6 +2664,7 @@ export type EventUncheckedCreateWithoutShoppingItemsInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutShoppingItemsInput = {
@@ -2574,6 +2698,7 @@ export type EventUpdateWithoutShoppingItemsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2591,6 +2716,7 @@ export type EventUpdateWithoutShoppingItemsInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutShoppingItemsInput = {
@@ -2609,6 +2735,7 @@ export type EventUncheckedUpdateWithoutShoppingItemsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2625,6 +2752,7 @@ export type EventUncheckedUpdateWithoutShoppingItemsInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutPollsInput = {
@@ -2642,6 +2770,7 @@ export type EventCreateWithoutPollsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2659,6 +2788,7 @@ export type EventCreateWithoutPollsInput = {
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutPollsInput = {
@@ -2677,6 +2807,7 @@ export type EventUncheckedCreateWithoutPollsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -2693,6 +2824,7 @@ export type EventUncheckedCreateWithoutPollsInput = {
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutPollsInput = {
@@ -2726,6 +2858,7 @@ export type EventUpdateWithoutPollsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2743,6 +2876,7 @@ export type EventUpdateWithoutPollsInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutPollsInput = {
@@ -2761,6 +2895,7 @@ export type EventUncheckedUpdateWithoutPollsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2777,6 +2912,7 @@ export type EventUncheckedUpdateWithoutPollsInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutAnnouncementsInput = {
@@ -2794,6 +2930,7 @@ export type EventCreateWithoutAnnouncementsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2811,6 +2948,7 @@ export type EventCreateWithoutAnnouncementsInput = {
   polls?: Prisma.PollCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutAnnouncementsInput = {
@@ -2829,6 +2967,7 @@ export type EventUncheckedCreateWithoutAnnouncementsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -2845,6 +2984,7 @@ export type EventUncheckedCreateWithoutAnnouncementsInput = {
   polls?: Prisma.PollUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutAnnouncementsInput = {
@@ -2878,6 +3018,7 @@ export type EventUpdateWithoutAnnouncementsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2895,6 +3036,7 @@ export type EventUpdateWithoutAnnouncementsInput = {
   polls?: Prisma.PollUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutAnnouncementsInput = {
@@ -2913,6 +3055,7 @@ export type EventUncheckedUpdateWithoutAnnouncementsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2929,6 +3072,7 @@ export type EventUncheckedUpdateWithoutAnnouncementsInput = {
   polls?: Prisma.PollUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutActivityLogsInput = {
@@ -2946,6 +3090,7 @@ export type EventCreateWithoutActivityLogsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2963,6 +3108,7 @@ export type EventCreateWithoutActivityLogsInput = {
   polls?: Prisma.PollCreateNestedManyWithoutEventInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutActivityLogsInput = {
@@ -2981,6 +3127,7 @@ export type EventUncheckedCreateWithoutActivityLogsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -2997,6 +3144,7 @@ export type EventUncheckedCreateWithoutActivityLogsInput = {
   polls?: Prisma.PollUncheckedCreateNestedManyWithoutEventInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutActivityLogsInput = {
@@ -3030,6 +3178,7 @@ export type EventUpdateWithoutActivityLogsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3047,6 +3196,7 @@ export type EventUpdateWithoutActivityLogsInput = {
   polls?: Prisma.PollUpdateManyWithoutEventNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutActivityLogsInput = {
@@ -3065,6 +3215,7 @@ export type EventUncheckedUpdateWithoutActivityLogsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3081,6 +3232,7 @@ export type EventUncheckedUpdateWithoutActivityLogsInput = {
   polls?: Prisma.PollUncheckedUpdateManyWithoutEventNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutNotificationsInput = {
@@ -3098,6 +3250,7 @@ export type EventCreateWithoutNotificationsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3115,6 +3268,7 @@ export type EventCreateWithoutNotificationsInput = {
   polls?: Prisma.PollCreateNestedManyWithoutEventInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutNotificationsInput = {
@@ -3133,6 +3287,7 @@ export type EventUncheckedCreateWithoutNotificationsInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -3149,6 +3304,7 @@ export type EventUncheckedCreateWithoutNotificationsInput = {
   polls?: Prisma.PollUncheckedCreateNestedManyWithoutEventInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
   activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
+  reminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutNotificationsInput = {
@@ -3182,6 +3338,7 @@ export type EventUpdateWithoutNotificationsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3199,6 +3356,7 @@ export type EventUpdateWithoutNotificationsInput = {
   polls?: Prisma.PollUpdateManyWithoutEventNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutNotificationsInput = {
@@ -3217,6 +3375,7 @@ export type EventUncheckedUpdateWithoutNotificationsInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3233,6 +3392,167 @@ export type EventUncheckedUpdateWithoutNotificationsInput = {
   polls?: Prisma.PollUncheckedUpdateManyWithoutEventNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
+}
+
+export type EventCreateWithoutRemindersInput = {
+  id?: string
+  slug: string
+  title: string
+  description?: string | null
+  customCategoryName?: string | null
+  coverImage?: string | null
+  coverImagePublicId?: string | null
+  startDate: Date | string
+  endDate?: Date | string | null
+  location?: string | null
+  locationUrl?: string | null
+  budget?: number
+  currency?: string
+  status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category?: Prisma.EventCategoryCreateNestedOneWithoutEventsInput
+  owner: Prisma.UserCreateNestedOneWithoutOwnedEventsInput
+  members?: Prisma.EventMemberCreateNestedManyWithoutEventInput
+  roles?: Prisma.EventRoleCreateNestedManyWithoutEventInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutEventInput
+  modules?: Prisma.EventModuleCreateNestedManyWithoutEventInput
+  customFields?: Prisma.EventCustomFieldCreateNestedManyWithoutEventInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutEventInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutEventInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutEventInput
+  shoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutEventInput
+  polls?: Prisma.PollCreateNestedManyWithoutEventInput
+  announcements?: Prisma.AnnouncementCreateNestedManyWithoutEventInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutEventInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutEventInput
+}
+
+export type EventUncheckedCreateWithoutRemindersInput = {
+  id?: string
+  slug: string
+  title: string
+  description?: string | null
+  categoryId?: string | null
+  customCategoryName?: string | null
+  coverImage?: string | null
+  coverImagePublicId?: string | null
+  startDate: Date | string
+  endDate?: Date | string | null
+  location?: string | null
+  locationUrl?: string | null
+  budget?: number
+  currency?: string
+  status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  ownerId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.EventMemberUncheckedCreateNestedManyWithoutEventInput
+  roles?: Prisma.EventRoleUncheckedCreateNestedManyWithoutEventInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutEventInput
+  modules?: Prisma.EventModuleUncheckedCreateNestedManyWithoutEventInput
+  customFields?: Prisma.EventCustomFieldUncheckedCreateNestedManyWithoutEventInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutEventInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutEventInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutEventInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutEventInput
+  polls?: Prisma.PollUncheckedCreateNestedManyWithoutEventInput
+  announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutEventInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutEventInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutEventInput
+}
+
+export type EventCreateOrConnectWithoutRemindersInput = {
+  where: Prisma.EventWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventCreateWithoutRemindersInput, Prisma.EventUncheckedCreateWithoutRemindersInput>
+}
+
+export type EventUpsertWithoutRemindersInput = {
+  update: Prisma.XOR<Prisma.EventUpdateWithoutRemindersInput, Prisma.EventUncheckedUpdateWithoutRemindersInput>
+  create: Prisma.XOR<Prisma.EventCreateWithoutRemindersInput, Prisma.EventUncheckedCreateWithoutRemindersInput>
+  where?: Prisma.EventWhereInput
+}
+
+export type EventUpdateToOneWithWhereWithoutRemindersInput = {
+  where?: Prisma.EventWhereInput
+  data: Prisma.XOR<Prisma.EventUpdateWithoutRemindersInput, Prisma.EventUncheckedUpdateWithoutRemindersInput>
+}
+
+export type EventUpdateWithoutRemindersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customCategoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budget?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.EventCategoryUpdateOneWithoutEventsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedEventsNestedInput
+  members?: Prisma.EventMemberUpdateManyWithoutEventNestedInput
+  roles?: Prisma.EventRoleUpdateManyWithoutEventNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutEventNestedInput
+  modules?: Prisma.EventModuleUpdateManyWithoutEventNestedInput
+  customFields?: Prisma.EventCustomFieldUpdateManyWithoutEventNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutEventNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutEventNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutEventNestedInput
+  shoppingItems?: Prisma.ShoppingItemUpdateManyWithoutEventNestedInput
+  polls?: Prisma.PollUpdateManyWithoutEventNestedInput
+  announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+}
+
+export type EventUncheckedUpdateWithoutRemindersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customCategoryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budget?: Prisma.FloatFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
+  settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.EventMemberUncheckedUpdateManyWithoutEventNestedInput
+  roles?: Prisma.EventRoleUncheckedUpdateManyWithoutEventNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutEventNestedInput
+  modules?: Prisma.EventModuleUncheckedUpdateManyWithoutEventNestedInput
+  customFields?: Prisma.EventCustomFieldUncheckedUpdateManyWithoutEventNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutEventNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutEventNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutEventNestedInput
+  shoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutEventNestedInput
+  polls?: Prisma.PollUncheckedUpdateManyWithoutEventNestedInput
+  announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateManyOwnerInput = {
@@ -3251,6 +3571,7 @@ export type EventCreateManyOwnerInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3271,6 +3592,7 @@ export type EventUpdateWithoutOwnerInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3288,6 +3610,7 @@ export type EventUpdateWithoutOwnerInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutOwnerInput = {
@@ -3306,6 +3629,7 @@ export type EventUncheckedUpdateWithoutOwnerInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3322,6 +3646,7 @@ export type EventUncheckedUpdateWithoutOwnerInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateManyWithoutOwnerInput = {
@@ -3340,6 +3665,7 @@ export type EventUncheckedUpdateManyWithoutOwnerInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3360,6 +3686,7 @@ export type EventCreateManyCategoryInput = {
   budget?: number
   currency?: string
   status?: $Enums.EventStatus
+  visibility?: $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId: string
   createdAt?: Date | string
@@ -3381,6 +3708,7 @@ export type EventUpdateWithoutCategoryInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3398,6 +3726,7 @@ export type EventUpdateWithoutCategoryInput = {
   announcements?: Prisma.AnnouncementUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutCategoryInput = {
@@ -3415,6 +3744,7 @@ export type EventUncheckedUpdateWithoutCategoryInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3432,6 +3762,7 @@ export type EventUncheckedUpdateWithoutCategoryInput = {
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutEventNestedInput
   activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutEventNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutEventNestedInput
+  reminders?: Prisma.EventReminderUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateManyWithoutCategoryInput = {
@@ -3449,6 +3780,7 @@ export type EventUncheckedUpdateManyWithoutCategoryInput = {
   budget?: Prisma.FloatFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  visibility?: Prisma.EnumEventVisibilityFieldUpdateOperationsInput | $Enums.EventVisibility
   settings?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3474,6 +3806,7 @@ export type EventCountOutputType = {
   announcements: number
   activityLogs: number
   notifications: number
+  reminders: number
 }
 
 export type EventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3490,6 +3823,7 @@ export type EventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   announcements?: boolean | EventCountOutputTypeCountAnnouncementsArgs
   activityLogs?: boolean | EventCountOutputTypeCountActivityLogsArgs
   notifications?: boolean | EventCountOutputTypeCountNotificationsArgs
+  reminders?: boolean | EventCountOutputTypeCountRemindersArgs
 }
 
 /**
@@ -3593,6 +3927,13 @@ export type EventCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.T
   where?: Prisma.NotificationWhereInput
 }
 
+/**
+ * EventCountOutputType without action
+ */
+export type EventCountOutputTypeCountRemindersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventReminderWhereInput
+}
+
 
 export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3610,6 +3951,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   budget?: boolean
   currency?: boolean
   status?: boolean
+  visibility?: boolean
   settings?: boolean
   ownerId?: boolean
   createdAt?: boolean
@@ -3629,6 +3971,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   announcements?: boolean | Prisma.Event$announcementsArgs<ExtArgs>
   activityLogs?: boolean | Prisma.Event$activityLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Event$notificationsArgs<ExtArgs>
+  reminders?: boolean | Prisma.Event$remindersArgs<ExtArgs>
   _count?: boolean | Prisma.EventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["event"]>
 
@@ -3648,6 +3991,7 @@ export type EventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   budget?: boolean
   currency?: boolean
   status?: boolean
+  visibility?: boolean
   settings?: boolean
   ownerId?: boolean
   createdAt?: boolean
@@ -3672,6 +4016,7 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   budget?: boolean
   currency?: boolean
   status?: boolean
+  visibility?: boolean
   settings?: boolean
   ownerId?: boolean
   createdAt?: boolean
@@ -3696,13 +4041,14 @@ export type EventSelectScalar = {
   budget?: boolean
   currency?: boolean
   status?: boolean
+  visibility?: boolean
   settings?: boolean
   ownerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "description" | "categoryId" | "customCategoryName" | "coverImage" | "coverImagePublicId" | "startDate" | "endDate" | "location" | "locationUrl" | "budget" | "currency" | "status" | "settings" | "ownerId" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
+export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "description" | "categoryId" | "customCategoryName" | "coverImage" | "coverImagePublicId" | "startDate" | "endDate" | "location" | "locationUrl" | "budget" | "currency" | "status" | "visibility" | "settings" | "ownerId" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.Event$categoryArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3719,6 +4065,7 @@ export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   announcements?: boolean | Prisma.Event$announcementsArgs<ExtArgs>
   activityLogs?: boolean | Prisma.Event$activityLogsArgs<ExtArgs>
   notifications?: boolean | Prisma.Event$notificationsArgs<ExtArgs>
+  reminders?: boolean | Prisma.Event$remindersArgs<ExtArgs>
   _count?: boolean | Prisma.EventCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3748,6 +4095,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     announcements: Prisma.$AnnouncementPayload<ExtArgs>[]
     activityLogs: Prisma.$ActivityLogPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    reminders: Prisma.$EventReminderPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3765,6 +4113,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     budget: number
     currency: string
     status: $Enums.EventStatus
+    visibility: $Enums.EventVisibility
     settings: runtime.JsonValue
     ownerId: string
     createdAt: Date
@@ -4178,6 +4527,7 @@ export interface Prisma__EventClient<T, Null = never, ExtArgs extends runtime.Ty
   announcements<T extends Prisma.Event$announcementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$announcementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnnouncementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activityLogs<T extends Prisma.Event$activityLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$activityLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Event$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reminders<T extends Prisma.Event$remindersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$remindersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4222,6 +4572,7 @@ export interface EventFieldRefs {
   readonly budget: Prisma.FieldRef<"Event", 'Float'>
   readonly currency: Prisma.FieldRef<"Event", 'String'>
   readonly status: Prisma.FieldRef<"Event", 'EventStatus'>
+  readonly visibility: Prisma.FieldRef<"Event", 'EventVisibility'>
   readonly settings: Prisma.FieldRef<"Event", 'Json'>
   readonly ownerId: Prisma.FieldRef<"Event", 'String'>
   readonly createdAt: Prisma.FieldRef<"Event", 'DateTime'>
@@ -4955,6 +5306,30 @@ export type Event$notificationsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
+}
+
+/**
+ * Event.reminders
+ */
+export type Event$remindersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventReminder
+   */
+  select?: Prisma.EventReminderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventReminder
+   */
+  omit?: Prisma.EventReminderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventReminderInclude<ExtArgs> | null
+  where?: Prisma.EventReminderWhereInput
+  orderBy?: Prisma.EventReminderOrderByWithRelationInput | Prisma.EventReminderOrderByWithRelationInput[]
+  cursor?: Prisma.EventReminderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventReminderScalarFieldEnum | Prisma.EventReminderScalarFieldEnum[]
 }
 
 /**

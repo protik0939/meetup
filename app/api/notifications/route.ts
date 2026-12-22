@@ -40,6 +40,7 @@ export async function GET() {
       type: n.type,
       title: n.title,
       body: n.body,
+      imageUrl: n.imageUrl,
       url: n.url,
       readAt: n.readAt ? n.readAt.toISOString() : null,
       createdAt: n.createdAt.toISOString(),

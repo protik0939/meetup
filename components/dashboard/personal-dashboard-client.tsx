@@ -9,7 +9,9 @@ import {
   ArrowRight,
   Calendar,
   Crown,
+  Globe,
   Link2,
+  Lock,
   MapPin,
   Plus,
   Shield,
@@ -17,6 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { joinPublicEventAction } from "@/lib/actions/members";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -29,7 +32,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { DynamicIcon } from "@/components/shared/category-icon";
 import { formatCurrency } from "@/lib/utils";
-import type { EventRoleType, EventStatus } from "@/generated/prisma/client";
+import type {
+  EventRoleType,
+  EventStatus,
+  EventVisibility,
+} from "@/generated/prisma/client";
 
 export interface DashboardEventSummary {
   id: string;
@@ -42,6 +49,7 @@ export interface DashboardEventSummary {
   budget: number;
   currency: string;
   status: EventStatus;
+  visibility: EventVisibility;
   categoryName: string;
   categoryIcon: string;
   role: EventRoleType;
@@ -70,6 +78,7 @@ export interface RecentActivityItem {
 
 type FilterTab =
   | "all"
+  | "discover"
   | "created"
   | "managed"
   | "joined"
@@ -81,6 +90,7 @@ export function PersonalDashboardClient({
   isSuperAdmin = false,
   totalPlatformUsers = 0,
   platformEvents = [],
+  publicEvents = [],
   events,
   pendingInvites,
   recentActivities,
@@ -89,6 +99,7 @@ export function PersonalDashboardClient({
   isSuperAdmin?: boolean;
   totalPlatformUsers?: number;
   platformEvents?: DashboardEventSummary[];
+  publicEvents?: DashboardEventSummary[];
   events: DashboardEventSummary[];
   pendingInvites: PendingInviteItem[];
   recentActivities: RecentActivityItem[];
@@ -96,6 +107,7 @@ export function PersonalDashboardClient({
   const router = useRouter();
   const [tab, setTab] = React.useState<FilterTab>("all");
   const [inviteInput, setInviteInput] = React.useState("");
+  const [joiningId, setJoiningId] = React.useState<string | null>(null);
 
   const createdEvents = events.filter((e) => e.role === "OWNER");
   const managedEvents = events.filter((e) => e.canManage);
@@ -104,6 +116,8 @@ export function PersonalDashboardClient({
 
   const visibleEvents = React.useMemo(() => {
     switch (tab) {
+      case "discover":
+        return publicEvents;
       case "platform":
         return platformEvents;
       case "created":
@@ -119,6 +133,7 @@ export function PersonalDashboardClient({
     }
   }, [
     tab,
+    publicEvents,
     platformEvents,
     events,
     createdEvents,
@@ -126,6 +141,19 @@ export function PersonalDashboardClient({
     joinedEvents,
     upcomingEvents,
   ]);
+
+  async function handleJoinPublic(ev: DashboardEventSummary) {
+    setJoiningId(ev.id);
+    const res = await joinPublicEventAction(ev.id);
+    setJoiningId(null);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success(`Joined "${ev.title}"!`);
+    router.push(`/events/${ev.id}`);
+    router.refresh();
+  }
 
   function handleJoinByLink(e: React.FormEvent) {
     e.preventDefault();
@@ -148,6 +176,7 @@ export function PersonalDashboardClient({
 
   const tabs: Array<{ id: FilterTab; label: string; count: number }> = [
     { id: "all", label: "All My Events", count: events.length },
+    { id: "discover", label: "Discover Public", count: publicEvents.length },
     { id: "upcoming", label: "Upcoming", count: upcomingEvents.length },
     { id: "created", label: "Created by Me", count: createdEvents.length },
     { id: "managed", label: "Events I Manage", count: managedEvents.length },
@@ -395,19 +424,34 @@ export function PersonalDashboardClient({
                         {ev.categoryName}
                       </Badge>
                     </div>
-                    <div className="absolute right-3 top-3">
+                    <div className="absolute right-3 top-3 flex items-center gap-1.5">
                       <Badge
                         variant={
-                          ev.role === "OWNER"
-                            ? "default"
-                            : ev.role === "ADMIN" || ev.role === "MANAGER"
-                              ? "warning"
-                              : "secondary"
+                          ev.visibility === "PUBLIC" ? "success" : "secondary"
                         }
                         className="bg-black/75 backdrop-blur-xs"
                       >
-                        {ev.role}
+                        {ev.visibility === "PUBLIC" ? (
+                          <Globe className="h-3 w-3" />
+                        ) : (
+                          <Lock className="h-3 w-3" />
+                        )}
+                        {ev.visibility === "PUBLIC" ? "Public" : "Private"}
                       </Badge>
+                      {tab !== "discover" && (
+                        <Badge
+                          variant={
+                            ev.role === "OWNER"
+                              ? "default"
+                              : ev.role === "ADMIN" || ev.role === "MANAGER"
+                                ? "warning"
+                                : "secondary"
+                          }
+                          className="bg-black/75 backdrop-blur-xs"
+                        >
+                          {ev.role}
+                        </Badge>
+                      )}
                     </div>
                   </div>
 
@@ -450,10 +494,25 @@ export function PersonalDashboardClient({
                           {ev.memberCount}{" "}
                           {ev.memberCount === 1 ? "member" : "members"}
                         </span>
-                        {ev.budget > 0 && (
-                          <span className="font-medium text-orange-300">
-                            {formatCurrency(ev.budget, ev.currency)}
-                          </span>
+                        {tab === "discover" ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={joiningId === ev.id}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              void handleJoinPublic(ev);
+                            }}
+                          >
+                            {joiningId === ev.id ? "Joining..." : "Join Event"}
+                          </Button>
+                        ) : (
+                          ev.budget > 0 && (
+                            <span className="font-medium text-orange-300">
+                              {formatCurrency(ev.budget, ev.currency)}
+                            </span>
+                          )
                         )}
                       </div>
                     </div>

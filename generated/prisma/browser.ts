@@ -137,3 +137,8 @@ export type PushSubscription = Prisma.PushSubscriptionModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model EventReminder
+ * 
+ */
+export type EventReminder = Prisma.EventReminderModel
