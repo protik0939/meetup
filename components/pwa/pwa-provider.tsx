@@ -342,12 +342,12 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
       {children}
 
-      {/* Bottom-Left Floating Progress Widget (Online Sync & Offline Saving) */}
+      {/* Bottom-Center Floating Progress Widget (Online Sync & Offline Saving) */}
       {showCornerWidget && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-4 z-40 w-[calc(100vw-2rem)] max-w-xs space-y-2.5 rounded-2xl border border-border bg-[#13151b]/95 p-3.5 shadow-2xl backdrop-blur-md"
+          className="fixed bottom-4 left-1/2 z-40 w-[calc(100vw-2rem)] max-w-xs -translate-x-1/2 space-y-2.5 rounded-2xl border border-border bg-[#13151b]/95 p-3.5 shadow-2xl backdrop-blur-md"
         >
           {/* Data Sync Progress */}
           {(syncing || syncCompleteFlash || queuedCount > 0) && (
