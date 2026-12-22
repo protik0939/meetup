@@ -2,6 +2,35 @@ import { prisma } from "@/lib/prisma";
 import { getVapidConfig, sendWebPush } from "@/lib/web-push";
 import type { NotificationType } from "@/generated/prisma/enums";
 
+const WELCOME_TEMPLATES: ReadonlyArray<(name: string, event: string) => string> = [
+  (n, e) => `${n} just landed in "${e}"! 🚀`,
+  (n, e) => `${n} jumped into "${e}" — say hi! 👋`,
+  (n, e) => `A wild ${n} appeared in "${e}"! ✨`,
+  (n, e) => `${n} just slid into "${e}"! 🎉`,
+  (n, e) => `Welcome ${n} to "${e}" — the crew just got bigger! 🔥`,
+  (n, e) => `${n} has joined the party in "${e}"! 🎊`,
+  (n, e) => `Everyone look busy — ${n} just arrived in "${e}"! 😄`,
+  (n, e) => `${n} just hopped on board for "${e}"! 🧭`,
+  (n, e) => `Good news! ${n} just joined "${e}"! 🙌`,
+  (n, e) => `${n} brought the vibes to "${e}"! ⚡`,
+  (n, e) => `Make some room — ${n} just checked into "${e}"! 🎟️`,
+  (n, e) => `${n} just teleported into "${e}"! 🛸`,
+  (n, e) => `Glad you're here, ${n} — welcome to "${e}"! 🌟`,
+  (n, e) => `${n} just dropped in for "${e}"! 🎯`,
+];
+
+export function getRandomWelcomeMessage(
+  userName: string,
+  eventTitle: string,
+): { title: string; body: string } {
+  const idx = Math.floor(Math.random() * WELCOME_TEMPLATES.length);
+  const template = WELCOME_TEMPLATES[idx] ?? WELCOME_TEMPLATES[0];
+  return {
+    title: `New Member in ${eventTitle}`,
+    body: template(userName, eventTitle),
+  };
+}
+
 export interface QueueNotificationInput {
   userId: string;
   eventId?: string | null;

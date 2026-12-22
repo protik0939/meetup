@@ -19,6 +19,7 @@ import {
 import { logActivity } from "@/lib/activity";
 import {
   dispatchPendingPushNotifications,
+  getRandomWelcomeMessage,
   queueNotifications,
 } from "@/lib/notifications";
 import { EventRoleType } from "@/generated/prisma/client";
@@ -217,6 +218,35 @@ export async function acceptInvitationAction(
         },
       });
     });
+
+    // Broadcast a randomized Discord-style welcome notification to all existing event members
+    const existingMembers = await prisma.eventMember.findMany({
+      where: {
+        eventId: invitation.eventId,
+        userId: { not: session.user.id },
+      },
+      select: { userId: true },
+    });
+
+    if (existingMembers.length > 0) {
+      const welcome = getRandomWelcomeMessage(
+        session.user.name,
+        invitation.event.title,
+      );
+      await queueNotifications(
+        existingMembers.map((m) => ({
+          userId: m.userId,
+          eventId: invitation.eventId,
+          type: "JOIN_REQUEST",
+          title: welcome.title,
+          body: welcome.body,
+          url: `/events/${invitation.eventId}/members`,
+        })),
+      );
+      after(async () => {
+        await dispatchPendingPushNotifications(150).catch(() => undefined);
+      });
+    }
 
     revalidatePath(`/events/${invitation.eventId}`);
     revalidatePath("/dashboard");
@@ -665,7 +695,33 @@ export async function reviewJoinRequestAction(
         url: input.decision === "APPROVED" ? `/events/${eventId}` : "/dashboard",
       },
     ]);
-    await dispatchPendingPushNotifications(25).catch(() => undefined);
+
+    // When approved, also broadcast a randomized Discord-style welcome to all other event members
+    if (input.decision === "APPROVED") {
+      const otherMembers = await prisma.eventMember.findMany({
+        where: {
+          eventId,
+          userId: { not: joinReq.userId },
+        },
+        select: { userId: true },
+      });
+
+      if (otherMembers.length > 0) {
+        const welcome = getRandomWelcomeMessage(joinReq.user.name, event.title);
+        await queueNotifications(
+          otherMembers.map((m) => ({
+            userId: m.userId,
+            eventId,
+            type: "JOIN_REQUEST",
+            title: welcome.title,
+            body: welcome.body,
+            url: `/events/${eventId}/members`,
+          })),
+        );
+      }
+    }
+
+    await dispatchPendingPushNotifications(150).catch(() => undefined);
 
     revalidatePath(`/events/${eventId}`);
     revalidatePath(`/events/${eventId}/members`);
