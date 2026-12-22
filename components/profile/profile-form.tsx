@@ -128,7 +128,7 @@ export function ProfileForm({ profile }: { profile: ProfileData }) {
         </h1>
         <p className="mt-1 text-sm text-zinc-400">
           Manage your personal details, profile photo, blood group, and
-          addresses across all Meetuply events.
+          addresses across all Meetuplex events.
         </p>
       </div>
 

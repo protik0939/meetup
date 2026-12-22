@@ -98,7 +98,7 @@ export function AuthForm({
       <Card className="w-full max-w-md border-border/80 bg-[#13151b]">
         <CardHeader className="space-y-1.5">
           <CardTitle className="text-xl">
-            {mode === "login" ? "Sign in to your account" : "Create your Meetuply account"}
+            {mode === "login" ? "Sign in to your account" : "Create your Meetuplex account"}
           </CardTitle>
           <CardDescription>
             {mode === "login"
@@ -175,7 +175,7 @@ export function AuthForm({
           <div className="mt-6 text-center text-sm text-zinc-400">
             {mode === "login" ? (
               <>
-                New to Meetuply?{" "}
+                New to Meetuplex?{" "}
                 <Link
                   href={`/register${safeNext !== "/dashboard" ? `?next=${encodeURIComponent(safeNext)}` : ""}`}
                   className="font-medium text-orange-400 hover:underline"

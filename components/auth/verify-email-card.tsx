@@ -87,7 +87,7 @@ export function VerifyEmailCard({
           <CardTitle className="text-xl">Verify your email address</CardTitle>
           <CardDescription>
             We sent a verification link to your inbox. You must verify your
-            email before accessing Meetuply.
+            email before accessing Meetuplex.
           </CardDescription>
         </CardHeader>
 

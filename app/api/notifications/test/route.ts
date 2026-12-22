@@ -16,7 +16,7 @@ export async function POST() {
     data: {
       userId: session.user.id,
       type: "SYSTEM",
-      title: "Meetuply Push Notifications Active",
+      title: "Meetuplex Push Notifications Active",
       body: "Push alerts and 1-minute cron reminders are working properly on this device.",
       url: "/dashboard",
     },

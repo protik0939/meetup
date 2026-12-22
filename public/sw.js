@@ -160,8 +160,8 @@ self.addEventListener("push", (event) => {
   if (!event.data) return;
 
   let data = {
-    title: "Meetuply Notification",
-    body: "You have a new update in Meetuply.",
+    title: "Meetuplex Notification",
+    body: "You have a new update in Meetuplex.",
     url: "/dashboard",
     icon: "/Logo.png",
     badge: "/Logo.png",

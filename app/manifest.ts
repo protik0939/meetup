@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Meetuply — Universal Event Management Platform",
-    short_name: "Meetuply",
+    name: "Meetuplex — Universal Event Management Platform",
+    short_name: "Meetuplex",
     description:
       "Plan, collaborate, split finances, assign tasks, run polls, and manage any event—even offline.",
     start_url: "/dashboard",
@@ -62,14 +62,14 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "1280x720",
         type: "image/png",
         form_factor: "wide",
-        label: "Meetuply Universal Event Workspace",
+        label: "Meetuplex Universal Event Workspace",
       },
       {
         src: "/pwa/screenshot-mobile.png",
         sizes: "540x960",
         type: "image/png",
         form_factor: "narrow",
-        label: "Meetuply Mobile Experience",
+        label: "Meetuplex Mobile Experience",
       },
     ],
   };

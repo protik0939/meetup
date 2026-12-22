@@ -109,7 +109,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     const onAppInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
-      toast.success("Meetuply installed on your device!");
+      toast.success("Meetuplex installed on your device!");
     };
 
     // 4. Online / offline transitions & queue updates

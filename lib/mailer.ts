@@ -69,7 +69,7 @@ export async function sendVerificationEmail(params: {
             <tr>
               <td style="padding-bottom:20px;">
                 <span style="font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#ffffff;">
-                  Meet<span style="color:#fb923c;">uply</span>
+                  Meet<span style="color:#fb923c;">uplex</span>
                 </span>
               </td>
             </tr>
@@ -81,7 +81,7 @@ export async function sendVerificationEmail(params: {
             <tr>
               <td style="font-size:14px;line-height:1.6;color:#a1a1aa;padding-bottom:24px;">
                 Hi ${safeName},<br/><br/>
-                Thanks for signing up for <strong style="color:#f4f4f5;">Meetuply</strong>. Please confirm your email address by clicking the button below to activate your account and access your event workspaces.
+                Thanks for signing up for <strong style="color:#f4f4f5;">Meetuplex</strong>. Please confirm your email address by clicking the button below to activate your account and access your event workspaces.
               </td>
             </tr>
             <tr>
@@ -99,7 +99,7 @@ export async function sendVerificationEmail(params: {
             </tr>
             <tr>
               <td style="font-size:11px;color:#52525b;padding-top:16px;">
-                If you didn't create a Meetuply account, you can safely ignore this email.
+                If you didn't create a Meetuplex account, you can safely ignore this email.
               </td>
             </tr>
           </table>
@@ -110,12 +110,12 @@ export async function sendVerificationEmail(params: {
 </html>
   `.trim();
 
-  const text = `Hi ${params.name?.trim() || "there"},\n\nPlease verify your Meetuply account by opening this link:\n${safeUrl}\n\nIf you didn't sign up for Meetuply, you can ignore this email.`;
+  const text = `Hi ${params.name?.trim() || "there"},\n\nPlease verify your Meetuplex account by opening this link:\n${safeUrl}\n\nIf you didn't sign up for Meetuplex, you can ignore this email.`;
 
   await transporter.sendMail({
-    from: `"Meetuply" <${fromEmail}>`,
+    from: `"Meetuplex" <${fromEmail}>`,
     to: params.to,
-    subject: "Verify your Meetuply email address",
+    subject: "Verify your Meetuplex email address",
     text,
     html,
   });
