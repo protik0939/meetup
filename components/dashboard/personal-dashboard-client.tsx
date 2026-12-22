@@ -36,6 +36,7 @@ import type {
   EventRoleType,
   EventStatus,
   EventVisibility,
+  JoinRequestStatus,
 } from "@/generated/prisma/client";
 
 export interface DashboardEventSummary {
@@ -56,6 +57,7 @@ export interface DashboardEventSummary {
   canManage: boolean;
   memberCount: number;
   isUpcoming: boolean;
+  joinRequestStatus?: JoinRequestStatus | null;
 }
 
 export interface PendingInviteItem {
@@ -108,6 +110,9 @@ export function PersonalDashboardClient({
   const [tab, setTab] = React.useState<FilterTab>("all");
   const [inviteInput, setInviteInput] = React.useState("");
   const [joiningId, setJoiningId] = React.useState<string | null>(null);
+  const [requestedIds, setRequestedIds] = React.useState<Record<string, boolean>>(
+    {},
+  );
 
   const createdEvents = events.filter((e) => e.role === "OWNER");
   const managedEvents = events.filter((e) => e.canManage);
@@ -150,8 +155,15 @@ export function PersonalDashboardClient({
       toast.error(res.error);
       return;
     }
-    toast.success(`Joined "${ev.title}"!`);
-    router.push(`/events/${ev.id}`);
+    if (res.data?.status === "MEMBER") {
+      router.push(`/events/${ev.id}`);
+      router.refresh();
+      return;
+    }
+    setRequestedIds((prev) => ({ ...prev, [ev.id]: true }));
+    toast.success(
+      `Join request sent for "${ev.title}"! You'll get a push notification once approved.`,
+    );
     router.refresh();
   }
 
@@ -495,18 +507,25 @@ export function PersonalDashboardClient({
                           {ev.memberCount === 1 ? "member" : "members"}
                         </span>
                         {tab === "discover" ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            disabled={joiningId === ev.id}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              void handleJoinPublic(ev);
-                            }}
-                          >
-                            {joiningId === ev.id ? "Joining..." : "Join Event"}
-                          </Button>
+                          ev.joinRequestStatus === "PENDING" ||
+                          requestedIds[ev.id] ? (
+                            <Badge variant="warning">Pending Approval</Badge>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={joiningId === ev.id}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                void handleJoinPublic(ev);
+                              }}
+                            >
+                              {joiningId === ev.id
+                                ? "Sending..."
+                                : "Request to Join"}
+                            </Button>
+                          )
                         ) : (
                           ev.budget > 0 && (
                             <span className="font-medium text-orange-300">

@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import {
   ArrowLeft,
   Calendar,
+  Clock,
   Globe,
   Loader2,
   MapPin,
@@ -17,7 +18,10 @@ import { joinPublicEventAction } from "@/lib/actions/members";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { BrandLogo } from "@/components/shared/brand-logo";
+import type { JoinRequestStatus } from "@/generated/prisma/client";
 
 export function JoinPublicEventCard({
   eventId,
@@ -29,6 +33,7 @@ export function JoinPublicEventCard({
   location,
   ownerName,
   memberCount,
+  initialRequestStatus = null,
 }: {
   eventId: string;
   title: string;
@@ -39,24 +44,36 @@ export function JoinPublicEventCard({
   location: string | null;
   ownerName: string;
   memberCount: number;
+  initialRequestStatus?: JoinRequestStatus | null;
 }) {
   const router = useRouter();
-  const [joining, setJoining] = React.useState(false);
+  const [requestStatus, setRequestStatus] =
+    React.useState<JoinRequestStatus | null>(initialRequestStatus);
+  const [message, setMessage] = React.useState("");
+  const [submitting, setSubmitting] = React.useState(false);
 
-  async function handleJoin() {
-    setJoining(true);
+  async function handleRequestJoin(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
     try {
-      const res = await joinPublicEventAction(eventId);
+      const res = await joinPublicEventAction(eventId, message);
       if (!res.ok) {
         toast.error(res.error);
         return;
       }
-      toast.success(`Joined "${title}"!`);
+      if (res.data?.status === "MEMBER") {
+        router.refresh();
+        return;
+      }
+      setRequestStatus("PENDING");
+      toast.success(
+        "Join request sent! You'll get a push notification once the event creator approves.",
+      );
       router.refresh();
     } catch {
-      toast.error("Could not join public event.");
+      toast.error("Could not send join request.");
     } finally {
-      setJoining(false);
+      setSubmitting(false);
     }
   }
 
@@ -87,7 +104,9 @@ export function JoinPublicEventCard({
             </div>
             <h1 className="text-2xl font-bold text-white">{title}</h1>
             <p className="text-xs text-zinc-400">
-              Hosted by <span className="font-medium text-zinc-200">{ownerName}</span>
+              Hosted by{" "}
+              <span className="font-medium text-zinc-200">{ownerName}</span> •
+              Creator approval required to join
             </p>
           </div>
 
@@ -118,23 +137,66 @@ export function JoinPublicEventCard({
             </div>
           </div>
 
-          <div className="flex flex-col gap-2.5 sm:flex-row">
-            <Button
-              size="lg"
-              className="flex-1"
-              disabled={joining}
-              onClick={handleJoin}
-            >
-              {joining && <Loader2 className="h-4 w-4 animate-spin" />}
-              Join Public Event
-            </Button>
-            <Button variant="outline" size="lg" asChild>
-              <Link href="/dashboard">
-                <ArrowLeft className="h-4 w-4" />
-                Dashboard
-              </Link>
-            </Button>
-          </div>
+          {requestStatus === "PENDING" ? (
+            <div className="space-y-4">
+              <div className="flex items-start gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-200">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <div>
+                  <p className="font-semibold text-amber-300">
+                    Join Request Pending Approval
+                  </p>
+                  <p className="mt-0.5 text-zinc-300">
+                    Waiting for {ownerName} to approve your request. You&apos;ll
+                    receive a push notification as soon as you&apos;re approved.
+                  </p>
+                </div>
+              </div>
+              <Button variant="outline" className="w-full" asChild>
+                <Link href="/dashboard">
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Dashboard
+                </Link>
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleRequestJoin} className="space-y-3.5">
+              {requestStatus === "REJECTED" && (
+                <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+                  Your previous join request was declined. You can send a new
+                  request with a note below.
+                </p>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="join-note">Note for Event Creator (Optional)</Label>
+                <Input
+                  id="join-note"
+                  maxLength={300}
+                  placeholder="Hi! I'd love to join this event."
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="flex-1"
+                  disabled={submitting}
+                >
+                  {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Request to Join Event
+                </Button>
+                <Button variant="outline" size="lg" asChild>
+                  <Link href="/dashboard">
+                    <ArrowLeft className="h-4 w-4" />
+                    Dashboard
+                  </Link>
+                </Button>
+              </div>
+            </form>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -131,6 +131,7 @@ export type AnnouncementPriority = (typeof AnnouncementPriority)[keyof typeof An
 
 export const NotificationType = {
   NEW_EVENT: 'NEW_EVENT',
+  JOIN_REQUEST: 'JOIN_REQUEST',
   EVENT_REMINDER: 'EVENT_REMINDER',
   TASK_DUE: 'TASK_DUE',
   POLL_CLOSING: 'POLL_CLOSING',
@@ -140,3 +141,12 @@ export const NotificationType = {
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]
+
+
+export const JoinRequestStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type JoinRequestStatus = (typeof JoinRequestStatus)[keyof typeof JoinRequestStatus]

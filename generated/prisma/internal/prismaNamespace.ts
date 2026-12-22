@@ -421,7 +421,8 @@ export const ModelName = {
   ActivityLog: 'ActivityLog',
   PushSubscription: 'PushSubscription',
   Notification: 'Notification',
-  EventReminder: 'EventReminder'
+  EventReminder: 'EventReminder',
+  EventJoinRequest: 'EventJoinRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -437,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "eventCategory" | "event" | "permission" | "eventRole" | "eventMember" | "invitation" | "eventModule" | "eventCustomField" | "payment" | "expense" | "task" | "shoppingItem" | "poll" | "pollOption" | "pollVote" | "announcement" | "announcementRead" | "activityLog" | "pushSubscription" | "notification" | "eventReminder"
+    modelProps: "user" | "session" | "account" | "verification" | "eventCategory" | "event" | "permission" | "eventRole" | "eventMember" | "invitation" | "eventModule" | "eventCustomField" | "payment" | "expense" | "task" | "shoppingItem" | "poll" | "pollOption" | "pollVote" | "announcement" | "announcementRead" | "activityLog" | "pushSubscription" | "notification" | "eventReminder" | "eventJoinRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2291,6 +2292,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EventJoinRequest: {
+      payload: Prisma.$EventJoinRequestPayload<ExtArgs>
+      fields: Prisma.EventJoinRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EventJoinRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EventJoinRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.EventJoinRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EventJoinRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload>
+        }
+        findMany: {
+          args: Prisma.EventJoinRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload>[]
+        }
+        create: {
+          args: Prisma.EventJoinRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload>
+        }
+        createMany: {
+          args: Prisma.EventJoinRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EventJoinRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.EventJoinRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload>
+        }
+        update: {
+          args: Prisma.EventJoinRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.EventJoinRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EventJoinRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EventJoinRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.EventJoinRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventJoinRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.EventJoinRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventJoinRequest>
+        }
+        groupBy: {
+          args: Prisma.EventJoinRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventJoinRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EventJoinRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventJoinRequestCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2742,6 +2817,22 @@ export const EventReminderScalarFieldEnum = {
 export type EventReminderScalarFieldEnum = (typeof EventReminderScalarFieldEnum)[keyof typeof EventReminderScalarFieldEnum]
 
 
+export const EventJoinRequestScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  userId: 'userId',
+  message: 'message',
+  status: 'status',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventJoinRequestScalarFieldEnum = (typeof EventJoinRequestScalarFieldEnum)[keyof typeof EventJoinRequestScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3046,6 +3137,20 @@ export type EnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<
 export type ListEnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType[]'>
     
 
+
+/**
+ * Reference to a field of type 'JoinRequestStatus'
+ */
+export type EnumJoinRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JoinRequestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'JoinRequestStatus[]'
+ */
+export type ListEnumJoinRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JoinRequestStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3222,6 +3327,7 @@ export type GlobalOmitConfig = {
   pushSubscription?: Prisma.PushSubscriptionOmit
   notification?: Prisma.NotificationOmit
   eventReminder?: Prisma.EventReminderOmit
+  eventJoinRequest?: Prisma.EventJoinRequestOmit
 }
 
 /* Types for Logging */

@@ -75,7 +75,8 @@ export const ModelName = {
   ActivityLog: 'ActivityLog',
   PushSubscription: 'PushSubscription',
   Notification: 'Notification',
-  EventReminder: 'EventReminder'
+  EventReminder: 'EventReminder',
+  EventJoinRequest: 'EventJoinRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -504,6 +505,22 @@ export const EventReminderScalarFieldEnum = {
 } as const
 
 export type EventReminderScalarFieldEnum = (typeof EventReminderScalarFieldEnum)[keyof typeof EventReminderScalarFieldEnum]
+
+
+export const EventJoinRequestScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  userId: 'userId',
+  message: 'message',
+  status: 'status',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventJoinRequestScalarFieldEnum = (typeof EventJoinRequestScalarFieldEnum)[keyof typeof EventJoinRequestScalarFieldEnum]
 
 
 export const SortOrder = {

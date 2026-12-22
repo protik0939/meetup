@@ -3,6 +3,7 @@ import { hasEventPermission, requireEventMembership } from "@/lib/permissions";
 import {
   MembersClient,
   type InvitationItem,
+  type JoinRequestItem,
   type MemberItem,
 } from "@/components/events/members-client";
 
@@ -16,8 +17,10 @@ export default async function EventMembersPage({
 
   const canInvite = hasEventPermission(member, "members.invite");
   const canManageMembers = hasEventPermission(member, "members.manage");
+  const canApproveJoinRequests =
+    member.role === "OWNER" || member.role === "ADMIN";
 
-  const [members, invitations] = await Promise.all([
+  const [members, invitations, joinRequests] = await Promise.all([
     prisma.eventMember.findMany({
       where: { eventId },
       include: {
@@ -41,6 +44,22 @@ export default async function EventMembersPage({
             createdBy: { select: { name: true } },
           },
           orderBy: { createdAt: "desc" },
+        })
+      : Promise.resolve([]),
+    canApproveJoinRequests
+      ? prisma.eventJoinRequest.findMany({
+          where: { eventId, status: "PENDING" },
+          include: {
+            user: {
+              select: {
+                name: true,
+                email: true,
+                image: true,
+                phone: true,
+              },
+            },
+          },
+          orderBy: { createdAt: "asc" },
         })
       : Promise.resolve([]),
   ]);
@@ -77,6 +96,17 @@ export default async function EventMembersPage({
     createdAt: inv.createdAt.toISOString(),
   }));
 
+  const joinRequestItems: JoinRequestItem[] = joinRequests.map((req) => ({
+    id: req.id,
+    userId: req.userId,
+    name: req.user.name,
+    email: req.user.email,
+    image: req.user.image,
+    phone: req.user.phone,
+    message: req.message,
+    createdAt: req.createdAt.toISOString(),
+  }));
+
   return (
     <MembersClient
       eventId={eventId}
@@ -84,8 +114,10 @@ export default async function EventMembersPage({
       currentRole={member.role}
       canInvite={canInvite}
       canManageMembers={canManageMembers}
+      canApproveJoinRequests={canApproveJoinRequests}
       members={memberItems}
       invitations={invitationItems}
+      joinRequests={joinRequestItems}
     />
   );
 }

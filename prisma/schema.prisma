@@ -93,12 +93,19 @@ enum AnnouncementPriority {
 
 enum NotificationType {
   NEW_EVENT
+  JOIN_REQUEST
   EVENT_REMINDER
   TASK_DUE
   POLL_CLOSING
   ANNOUNCEMENT
   PAYMENT
   SYSTEM
+}
+
+enum JoinRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 // ==========================================
@@ -147,6 +154,8 @@ model User {
   pushSubscriptions     PushSubscription[]
   notifications         Notification[]
   createdReminders      EventReminder[]    @relation("ReminderCreator")
+  joinRequests          EventJoinRequest[] @relation("JoinRequester")
+  reviewedJoinRequests  EventJoinRequest[] @relation("JoinReviewer")
 
   @@map("user")
 }
@@ -256,6 +265,7 @@ model Event {
   activityLogs       ActivityLog[]
   notifications      Notification[]
   reminders          EventReminder[]
+  joinRequests       EventJoinRequest[]
 
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
@@ -648,4 +658,25 @@ model EventReminder {
   @@index([eventId])
   @@index([scheduledAt, sentAt])
   @@map("event_reminder")
+}
+
+model EventJoinRequest {
+  id              String            @id @default(cuid())
+  eventId         String
+  event           Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User              @relation("JoinRequester", fields: [userId], references: [id], onDelete: Cascade)
+  message         String?
+  status          JoinRequestStatus @default(PENDING)
+  reviewedById    String?
+  reviewedBy      User?             @relation("JoinReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([eventId, userId])
+  @@index([eventId, status])
+  @@index([userId])
+  @@map("event_join_request")
 }

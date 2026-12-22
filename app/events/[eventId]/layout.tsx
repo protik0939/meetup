@@ -40,6 +40,16 @@ async function WorkspaceLayoutInner({
   ]);
 
   if (event && !member && event.visibility === "PUBLIC") {
+    const existingRequest = await prisma.eventJoinRequest.findUnique({
+      where: {
+        eventId_userId: {
+          eventId: event.id,
+          userId: session.user.id,
+        },
+      },
+      select: { status: true },
+    });
+
     return (
       <JoinPublicEventCard
         eventId={event.id}
@@ -53,6 +63,7 @@ async function WorkspaceLayoutInner({
         location={event.location}
         ownerName={event.owner.name}
         memberCount={event._count.members}
+        initialRequestStatus={existingRequest?.status ?? null}
       />
     );
   }

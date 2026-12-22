@@ -6,17 +6,21 @@ import { format } from "date-fns";
 import {
   Ban,
   Check,
+  CheckCircle2,
+  Clock,
   Copy,
   Link2,
   Loader2,
   Settings2,
   Trash2,
   UserPlus,
+  XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
   createInvitationAction,
   removeMemberAction,
+  reviewJoinRequestAction,
   revokeInvitationAction,
   updateMemberRoleAction,
   updateMyRsvpAction,
@@ -73,22 +77,37 @@ export interface InvitationItem {
   createdAt: string;
 }
 
+export interface JoinRequestItem {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  image: string | null;
+  phone: string | null;
+  message: string | null;
+  createdAt: string;
+}
+
 export function MembersClient({
   eventId,
   currentUserId,
   currentRole,
   canInvite,
   canManageMembers,
+  canApproveJoinRequests = false,
   members,
   invitations,
+  joinRequests = [],
 }: {
   eventId: string;
   currentUserId: string;
   currentRole: EventRoleType;
   canInvite: boolean;
   canManageMembers: boolean;
+  canApproveJoinRequests?: boolean;
   members: MemberItem[];
   invitations: InvitationItem[];
+  joinRequests?: JoinRequestItem[];
 }) {
   const router = useRouter();
 
@@ -122,6 +141,35 @@ export function MembersClient({
   >("MEMBER");
   const [editPerms, setEditPerms] = React.useState<PermissionKey[]>([]);
   const [savingRole, setSavingRole] = React.useState(false);
+  const [reviewingReqId, setReviewingReqId] = React.useState<string | null>(
+    null,
+  );
+  const [removingMember, setRemovingMember] = React.useState<MemberItem | null>(
+    null,
+  );
+  const [removingBusy, setRemovingBusy] = React.useState(false);
+
+  async function handleReviewJoinRequest(
+    requestId: string,
+    decision: "APPROVED" | "REJECTED",
+  ) {
+    setReviewingReqId(requestId);
+    const res = await reviewJoinRequestAction(eventId, {
+      requestId,
+      decision,
+    });
+    setReviewingReqId(null);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    toast.success(
+      decision === "APPROVED"
+        ? "Member approved & notified via push notification!"
+        : "Join request declined",
+    );
+    router.refresh();
+  }
 
   async function handleSaveRsvp(e: React.FormEvent) {
     e.preventDefault();
@@ -220,14 +268,19 @@ export function MembersClient({
     router.refresh();
   }
 
-  async function handleRemoveMember(m: MemberItem) {
+  async function handleConfirmRemoveMember() {
+    if (!removingMember) return;
+    const m = removingMember;
     const isSelf = m.userId === currentUserId;
+    setRemovingBusy(true);
     const res = await removeMemberAction(eventId, m.id);
+    setRemovingBusy(false);
     if (!res.ok) {
       toast.error(res.error);
       return;
     }
-    toast.success(isSelf ? "You left the event" : `Removed ${m.name}`);
+    setRemovingMember(null);
+    toast.success(isSelf ? "You left the event" : `Removed ${m.name} from the event`);
     if (isSelf) {
       router.push("/dashboard");
     } else {
@@ -264,6 +317,82 @@ export function MembersClient({
           </Button>
         )}
       </div>
+
+      {/* Pending Public Event Join Requests (Event Creator / Admin Approval) */}
+      {canApproveJoinRequests && joinRequests.length > 0 && (
+        <Card className="border-orange-500/40 bg-gradient-to-r from-orange-500/10 via-[#13151b] to-[#13151b]">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Clock className="h-4 w-4 text-orange-400" />
+              Pending Join Requests ({joinRequests.length})
+            </CardTitle>
+            <CardDescription>
+              Approve users to grant workspace access and send them an automatic
+              push notification.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {joinRequests.map((req) => (
+              <div
+                key={req.id}
+                className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-[#0f1116] p-4 sm:flex-row sm:items-center"
+              >
+                <div className="flex items-start gap-3">
+                  <UserAvatar
+                    name={req.name}
+                    email={req.email}
+                    image={req.image}
+                  />
+                  <div>
+                    <p className="text-sm font-semibold text-white">
+                      {req.name}
+                    </p>
+                    <p className="text-xs text-zinc-400">
+                      {req.email}
+                      {req.phone && ` • ${req.phone}`} • Requested{" "}
+                      {format(new Date(req.createdAt), "MMM d, h:mm a")}
+                    </p>
+                    {req.message && (
+                      <p className="mt-1 text-xs text-zinc-300">
+                        &ldquo;{req.message}&rdquo;
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 self-end sm:self-center">
+                  <Button
+                    size="sm"
+                    disabled={reviewingReqId === req.id}
+                    onClick={() =>
+                      handleReviewJoinRequest(req.id, "APPROVED")
+                    }
+                  >
+                    {reviewingReqId === req.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    )}
+                    Approve
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-red-400 hover:bg-red-500/15"
+                    disabled={reviewingReqId === req.id}
+                    onClick={() =>
+                      handleReviewJoinRequest(req.id, "REJECTED")
+                    }
+                  >
+                    <XCircle className="h-3.5 w-3.5" />
+                    Decline
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {/* My RSVP & Profile Card */}
       {myMember && (
@@ -433,7 +562,7 @@ export function MembersClient({
                       size="sm"
                       variant="ghost"
                       className="text-red-400 hover:bg-red-500/15 hover:text-red-300"
-                      onClick={() => handleRemoveMember(m)}
+                      onClick={() => setRemovingMember(m)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       {isSelf ? "Leave" : "Remove"}
@@ -727,6 +856,43 @@ export function MembersClient({
             </Button>
           </div>
         </form>
+      </Modal>
+      {/* Confirm Member Removal Modal */}
+      <Modal
+        open={Boolean(removingMember)}
+        onClose={() => !removingBusy && setRemovingMember(null)}
+        title={
+          removingMember?.userId === currentUserId
+            ? "Leave Event?"
+            : `Remove ${removingMember?.name ?? "Member"}?`
+        }
+        description={
+          removingMember?.userId === currentUserId
+            ? "You will lose access to this event workspace unless invited or approved again."
+            : "This member will immediately lose access to the event workspace and receive a notification."
+        }
+      >
+        <div className="flex justify-end gap-2 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={removingBusy}
+            onClick={() => setRemovingMember(null)}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={removingBusy}
+            onClick={handleConfirmRemoveMember}
+          >
+            {removingBusy && <Loader2 className="h-4 w-4 animate-spin" />}
+            {removingMember?.userId === currentUserId
+              ? "Leave Event"
+              : "Remove Member"}
+          </Button>
+        </div>
       </Modal>
     </div>
   );

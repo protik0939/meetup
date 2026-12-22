@@ -19,7 +19,8 @@ async function DashboardData() {
   const userId = session.user.id;
   const userEmail = session.user.email.toLowerCase();
 
-  const [memberships, pendingInvitations, allPublicEvents] = await Promise.all([
+  const [memberships, pendingInvitations, allPublicEvents, myJoinRequests] =
+    await Promise.all([
     prisma.eventMember.findMany({
       where: { userId },
       include: {
@@ -63,7 +64,15 @@ async function DashboardData() {
       orderBy: { startDate: "asc" },
       take: 50,
     }),
+    prisma.eventJoinRequest.findMany({
+      where: { userId },
+      select: { eventId: true, status: true },
+    }),
   ]);
+
+  const joinReqByEvent = new Map(
+    myJoinRequests.map((r) => [r.eventId, r.status]),
+  );
 
   const memberEventIds = new Set(memberships.map((m) => m.eventId));
 
@@ -197,6 +206,7 @@ async function DashboardData() {
         isFutureDate(ev.startDate) &&
         ev.status !== "CANCELLED" &&
         ev.status !== "COMPLETED",
+      joinRequestStatus: joinReqByEvent.get(ev.id) ?? null,
     }));
 
   return (

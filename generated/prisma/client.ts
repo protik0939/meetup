@@ -166,3 +166,8 @@ export type Notification = Prisma.NotificationModel
  * 
  */
 export type EventReminder = Prisma.EventReminderModel
+/**
+ * Model EventJoinRequest
+ * 
+ */
+export type EventJoinRequest = Prisma.EventJoinRequestModel

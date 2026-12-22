@@ -16,6 +16,10 @@ import {
   updateRsvpSchema,
 } from "@/lib/validators";
 import { logActivity } from "@/lib/activity";
+import {
+  dispatchPendingPushNotifications,
+  queueNotifications,
+} from "@/lib/notifications";
 import { EventRoleType } from "@/generated/prisma/client";
 import type { ActionResult } from "@/lib/actions/events";
 
@@ -297,7 +301,10 @@ export async function removeMemberAction(
     const { session, member: actor } = await requireEventMembership(eventId);
     const target = await prisma.eventMember.findFirst({
       where: { id: memberId, eventId },
-      include: { user: true },
+      include: {
+        user: true,
+        event: { select: { title: true, ownerId: true } },
+      },
     });
 
     if (!target) return { ok: false, error: "Member not found" };
@@ -309,33 +316,62 @@ export async function removeMemberAction(
     }
 
     const isSelf = target.userId === session.user.id;
+    const isEventOwner =
+      actor.role === EventRoleType.OWNER ||
+      target.event.ownerId === session.user.id;
+
     if (!isSelf) {
-      await requireEventPermission(eventId, "members.manage");
-      if (
-        actor.role !== EventRoleType.OWNER &&
-        ROLE_RANK[target.role] >= ROLE_RANK[actor.role]
-      ) {
-        return {
-          ok: false,
-          error: "You cannot remove a member with an equal or higher role.",
-        };
+      if (!isEventOwner) {
+        await requireEventPermission(eventId, "members.manage");
+        if (ROLE_RANK[target.role] >= ROLE_RANK[actor.role]) {
+          return {
+            ok: false,
+            error: "You cannot remove a member with an equal or higher role.",
+          };
+        }
       }
     }
 
-    await prisma.eventMember.delete({
-      where: { id: target.id },
+    await prisma.$transaction(async (tx) => {
+      await tx.eventMember.delete({
+        where: { id: target.id },
+      });
+
+      await tx.eventJoinRequest.deleteMany({
+        where: {
+          eventId,
+          userId: target.userId,
+        },
+      });
+
+      await tx.activityLog.create({
+        data: {
+          eventId,
+          actorId: session.user.id,
+          action: isSelf ? "member.left" : "member.removed",
+          entityType: "EventMember",
+          summary: isSelf
+            ? `${session.user.name} left the event`
+            : `${session.user.name} removed ${target.user.name} from the event`,
+        },
+      });
     });
 
-    await logActivity({
-      eventId,
-      actorId: session.user.id,
-      action: isSelf ? "member.left" : "member.removed",
-      entityType: "EventMember",
-      summary: isSelf
-        ? `${session.user.name} left the event`
-        : `${session.user.name} removed ${target.user.name} from the event`,
-    });
+    if (!isSelf) {
+      await queueNotifications([
+        {
+          userId: target.userId,
+          eventId,
+          type: "SYSTEM",
+          title: `Removed from ${target.event.title}`,
+          body: `You were removed from "${target.event.title}" by ${session.user.name}.`,
+          url: "/dashboard",
+        },
+      ]);
+      void dispatchPendingPushNotifications(25).catch(() => undefined);
+    }
 
+    revalidatePath(`/events/${eventId}`);
     revalidatePath(`/events/${eventId}/members`);
     revalidatePath("/dashboard");
     return { ok: true };
@@ -405,12 +441,22 @@ export async function updateMyRsvpAction(
 
 export async function joinPublicEventAction(
   eventId: string,
-): Promise<ActionResult<{ eventId: string }>> {
+  message?: string,
+): Promise<ActionResult<{ eventId: string; status: "MEMBER" | "PENDING" }>> {
   try {
     const session = await requireApiSession();
     const event = await prisma.event.findUnique({
       where: { id: eventId },
-      select: { id: true, title: true, visibility: true },
+      select: {
+        id: true,
+        title: true,
+        visibility: true,
+        ownerId: true,
+        members: {
+          where: { role: { in: [EventRoleType.OWNER, EventRoleType.ADMIN] } },
+          select: { userId: true },
+        },
+      },
     });
 
     if (!event) {
@@ -419,11 +465,12 @@ export async function joinPublicEventAction(
     if (event.visibility !== "PUBLIC") {
       return {
         ok: false,
-        error: "This is a private event and can only be joined via an invitation link.",
+        error:
+          "This is a private event and can only be joined via an invitation link.",
       };
     }
 
-    const existing = await prisma.eventMember.findUnique({
+    const existingMember = await prisma.eventMember.findUnique({
       where: {
         eventId_userId: {
           eventId: event.id,
@@ -432,34 +479,195 @@ export async function joinPublicEventAction(
       },
     });
 
-    if (existing) {
-      return { ok: true, data: { eventId: event.id } };
+    if (existingMember) {
+      return { ok: true, data: { eventId: event.id, status: "MEMBER" } };
+    }
+
+    const existingReq = await prisma.eventJoinRequest.findUnique({
+      where: {
+        eventId_userId: {
+          eventId: event.id,
+          userId: session.user.id,
+        },
+      },
+    });
+
+    if (existingReq?.status === "PENDING") {
+      return {
+        ok: true,
+        data: { eventId: event.id, status: "PENDING" },
+      };
+    }
+
+    const cleanMsg = message?.trim().slice(0, 300) || null;
+
+    const req = await prisma.eventJoinRequest.upsert({
+      where: {
+        eventId_userId: {
+          eventId: event.id,
+          userId: session.user.id,
+        },
+      },
+      update: {
+        status: "PENDING",
+        message: cleanMsg,
+        reviewedById: null,
+        reviewedAt: null,
+        rejectionReason: null,
+      },
+      create: {
+        eventId: event.id,
+        userId: session.user.id,
+        message: cleanMsg,
+        status: "PENDING",
+      },
+    });
+
+    await logActivity({
+      eventId: event.id,
+      actorId: session.user.id,
+      action: "join_request.created",
+      entityType: "EventJoinRequest",
+      entityId: req.id,
+      summary: `${session.user.name} requested to join "${event.title}"`,
+    });
+
+    // Notify the Event Creator (Owner) and event Admins
+    const approverIds = Array.from(
+      new Set([event.ownerId, ...event.members.map((m) => m.userId)]),
+    ).filter((uid) => uid !== session.user.id);
+
+    if (approverIds.length > 0) {
+      await queueNotifications(
+        approverIds.map((uid) => ({
+          userId: uid,
+          eventId: event.id,
+          type: "JOIN_REQUEST",
+          title: `Join Request: ${event.title}`,
+          body: `${session.user.name} requested to join "${event.title}". Review and approve in Members.`,
+          url: `/events/${event.id}/members`,
+        })),
+      );
+      void dispatchPendingPushNotifications(25).catch(() => undefined);
+    }
+
+    revalidatePath(`/events/${event.id}`);
+    revalidatePath(`/events/${event.id}/members`);
+    revalidatePath("/dashboard");
+    return { ok: true, data: { eventId: event.id, status: "PENDING" } };
+  } catch (err) {
+    return { ok: false, error: formatError(err) };
+  }
+}
+
+export async function reviewJoinRequestAction(
+  eventId: string,
+  input: {
+    requestId: string;
+    decision: "APPROVED" | "REJECTED";
+    rejectionReason?: string;
+  },
+): Promise<ActionResult> {
+  try {
+    const { session, member } = await requireEventMembership(eventId);
+    const event = await prisma.event.findUnique({
+      where: { id: eventId },
+      select: { id: true, title: true, ownerId: true },
+    });
+    if (!event) return { ok: false, error: "Event not found." };
+
+    const isEventCreatorOrAdmin =
+      event.ownerId === session.user.id ||
+      member.role === EventRoleType.OWNER ||
+      member.role === EventRoleType.ADMIN;
+
+    if (!isEventCreatorOrAdmin) {
+      return {
+        ok: false,
+        error: "Only the Event Creator or an Event Admin can approve join requests.",
+      };
+    }
+
+    const joinReq = await prisma.eventJoinRequest.findFirst({
+      where: { id: input.requestId, eventId },
+      include: { user: { select: { id: true, name: true } } },
+    });
+
+    if (!joinReq) {
+      return { ok: false, error: "Join request not found." };
     }
 
     await prisma.$transaction(async (tx) => {
-      await tx.eventMember.create({
+      await tx.eventJoinRequest.update({
+        where: { id: joinReq.id },
         data: {
-          eventId: event.id,
-          userId: session.user.id,
-          role: EventRoleType.MEMBER,
-          rsvpStatus: "GOING",
+          status: input.decision,
+          reviewedById: session.user.id,
+          reviewedAt: new Date(),
+          rejectionReason:
+            input.decision === "REJECTED"
+              ? input.rejectionReason?.trim().slice(0, 300) || null
+              : null,
         },
       });
 
+      if (input.decision === "APPROVED") {
+        await tx.eventMember.upsert({
+          where: {
+            eventId_userId: {
+              eventId,
+              userId: joinReq.userId,
+            },
+          },
+          update: {},
+          create: {
+            eventId,
+            userId: joinReq.userId,
+            role: EventRoleType.MEMBER,
+            rsvpStatus: "GOING",
+            invitedById: session.user.id,
+          },
+        });
+      }
+
       await tx.activityLog.create({
         data: {
-          eventId: event.id,
+          eventId,
           actorId: session.user.id,
-          action: "member.joined_public",
-          entityType: "EventMember",
-          summary: `${session.user.name} joined public event "${event.title}"`,
+          action:
+            input.decision === "APPROVED"
+              ? "join_request.approved"
+              : "join_request.rejected",
+          entityType: "EventJoinRequest",
+          entityId: joinReq.id,
+          summary: `${session.user.name} ${input.decision.toLowerCase()} ${joinReq.user.name}'s request to join`,
         },
       });
     });
 
-    revalidatePath(`/events/${event.id}`);
+    // Notify the requesting user with an instant push notification
+    await queueNotifications([
+      {
+        userId: joinReq.userId,
+        eventId,
+        type: "JOIN_REQUEST",
+        title:
+          input.decision === "APPROVED"
+            ? `Approved: ${event.title}`
+            : `Join Request Declined: ${event.title}`,
+        body:
+          input.decision === "APPROVED"
+            ? `Your request to join "${event.title}" was approved by ${session.user.name}. Tap to open the event workspace!`
+            : `Your request to join "${event.title}" was declined.${input.rejectionReason ? ` Reason: ${input.rejectionReason}` : ""}`,
+        url: input.decision === "APPROVED" ? `/events/${eventId}` : "/dashboard",
+      },
+    ]);
+    void dispatchPendingPushNotifications(25).catch(() => undefined);
+
+    revalidatePath(`/events/${eventId}`);
+    revalidatePath(`/events/${eventId}/members`);
     revalidatePath("/dashboard");
-    return { ok: true, data: { eventId: event.id } };
+    return { ok: true };
   } catch (err) {
     return { ok: false, error: formatError(err) };
   }
