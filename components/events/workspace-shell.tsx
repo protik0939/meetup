@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { signOut } from "@/lib/auth-client";
+import { clearAllOfflineCachesAndQueue } from "@/lib/offline-queue";
 import { MODULE_DEFINITIONS } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/ui/avatar";
@@ -70,6 +71,7 @@ export function WorkspaceShell({
   }));
 
   async function handleSignOut() {
+    await clearAllOfflineCachesAndQueue();
     await signOut();
     toast.success("Signed out");
     router.push("/login");

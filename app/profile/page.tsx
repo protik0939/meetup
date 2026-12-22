@@ -31,6 +31,7 @@ async function ProfilePageContent() {
     emergencyContact: user.emergencyContact ?? "",
     bio: user.bio ?? "",
     role: user.role,
+    updatedAt: user.updatedAt.toISOString(),
   };
 
   return (

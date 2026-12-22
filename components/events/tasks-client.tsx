@@ -30,6 +30,7 @@ export interface TaskItem {
   dueDate: string | null;
   assigneeId: string | null;
   assigneeName: string | null;
+  updatedAt?: string;
 }
 
 const COLUMNS: Array<{ status: TaskStatus; label: string }> = [
@@ -136,6 +137,7 @@ export function TasksClient({
     setStatusOverrides((prev) => ({ ...prev, [taskId]: nextStatus }));
     setBusyTaskIds((prev) => ({ ...prev, [taskId]: true }));
 
+    const currentTask = tasks.find((t) => t.id === taskId);
     const payload = { taskId, status: nextStatus };
     const res = await runOfflineCapableAction({
       onlineAction: () => updateTaskAction(eventId, payload),
@@ -143,7 +145,8 @@ export function TasksClient({
         type: "task.update",
         eventId,
         payload,
-        label: "Update task status",
+        label: `Update task "${currentTask?.title ?? ""}"`,
+        baseUpdatedAt: currentTask?.updatedAt,
       },
     });
 

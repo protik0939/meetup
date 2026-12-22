@@ -92,6 +92,7 @@ export function EventSettingsClient({
     currency: string;
     status: EventStatus;
     visibility: EventVisibility;
+    updatedAt?: string;
   };
   enabledModules: ModuleKey[];
   customFields: CustomFieldRecord[];
@@ -219,6 +220,7 @@ export function EventSettingsClient({
         eventId: event.id,
         payload,
         label: `Update event "${title}"`,
+        baseUpdatedAt: event.updatedAt,
       },
     });
     setSavingEvent(false);

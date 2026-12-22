@@ -46,6 +46,7 @@ export interface ProfileData {
   emergencyContact: string;
   bio: string;
   role: string;
+  updatedAt?: string;
 }
 
 export function ProfileForm({ profile }: { profile: ProfileData }) {
@@ -92,6 +93,7 @@ export function ProfileForm({ profile }: { profile: ProfileData }) {
           type: "profile.update",
           payload,
           label: "Update user profile",
+          baseUpdatedAt: profile.updatedAt,
         },
       });
 

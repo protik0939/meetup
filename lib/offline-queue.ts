@@ -25,17 +25,29 @@ export interface QueuedOfflineMutation {
   eventId?: string;
   payload: unknown;
   label: string;
+  baseUpdatedAt?: string;
+  conflict?: boolean;
+  force?: boolean;
   createdAt: number;
   attempts: number;
   lastError?: string | null;
+}
+
+export interface SyncProgressUpdate {
+  completed: number;
+  total: number;
+  currentLabel: string;
 }
 
 const DB_NAME = "meetup-offline-db";
 const DB_VERSION = 1;
 const STORE_NAME = "mutation_queue";
 
-let activeSyncPromise: Promise<{ synced: number; failed: number }> | null =
-  null;
+let activeSyncPromise: Promise<{
+  synced: number;
+  failed: number;
+  conflicts: number;
+}> | null = null;
 
 function openOfflineDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -78,6 +90,7 @@ export async function enqueueOfflineAction(input: {
   eventId?: string;
   payload: unknown;
   label: string;
+  baseUpdatedAt?: string;
 }): Promise<QueuedOfflineMutation> {
   const item: QueuedOfflineMutation = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
@@ -85,6 +98,9 @@ export async function enqueueOfflineAction(input: {
     eventId: input.eventId,
     payload: input.payload,
     label: input.label,
+    baseUpdatedAt: input.baseUpdatedAt,
+    conflict: false,
+    force: false,
     createdAt: Date.now(),
     attempts: 0,
     lastError: null,
@@ -92,7 +108,7 @@ export async function enqueueOfflineAction(input: {
 
   await putQueuedAction(item);
 
-  // Register Background Sync API tag if supported
+  // Register Background Sync API tag (supported for closed-tab sync too)
   if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
     try {
       const reg = await navigator.serviceWorker.ready;
@@ -144,26 +160,109 @@ export async function removeQueuedAction(id: string): Promise<void> {
 }
 
 /**
+ * Purges user-specific page/API caches and IndexedDB mutation queue on sign-out
+ * so private event data is never left behind on shared devices.
+ */
+export async function clearAllOfflineCachesAndQueue(): Promise<void> {
+  try {
+    const db = await openOfflineDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    notifyQueueChanged();
+  } catch {
+    // ignore
+  }
+
+  if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const worker = reg.active ?? navigator.serviceWorker.controller;
+      worker?.postMessage({ type: "MEETUP_CLEAR_USER_CACHES" });
+    } catch {
+      // ignore
+    }
+  }
+
+  if (typeof window !== "undefined" && "caches" in window) {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((k) => k.includes("-pages-") || k.includes("-api-"))
+          .map((k) => caches.delete(k)),
+      );
+    } catch {
+      // ignore
+    }
+  }
+}
+
+/**
+ * Force-syncs a single conflicted item (user chose "Overwrite Server").
+ */
+export async function forceSyncQueuedItem(
+  id: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const items = await getQueuedActions();
+  const target = items.find((i) => i.id === id);
+  if (!target) return { ok: false, error: "Item not found in queue." };
+
+  try {
+    const res = await fetch("/api/offline/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        type: target.type,
+        eventId: target.eventId,
+        payload: target.payload,
+        baseUpdatedAt: target.baseUpdatedAt,
+        force: true,
+      }),
+    });
+    const data = (await res.json().catch(() => null)) as {
+      ok?: boolean;
+      error?: string;
+    } | null;
+
+    if (res.ok && data?.ok === true) {
+      await removeQueuedAction(target.id);
+      return { ok: true };
+    }
+
+    const errMessage = data?.error ?? `Server returned HTTP ${res.status}`;
+    await putQueuedAction({
+      ...target,
+      attempts: (target.attempts ?? 0) + 1,
+      lastError: errMessage,
+    });
+    return { ok: false, error: errMessage };
+  } catch {
+    return { ok: false, error: "Network error while force-syncing." };
+  }
+}
+
+/**
  * Safely replays queued offline mutations in FIFO order.
  * Guarantees:
  * - Single-flight mutex prevents duplicate submissions.
  * - Browser data is ONLY removed after the server confirms `{ ok: true }`.
- * - Failed items are preserved safely in IndexedDB with their error message for retry.
+ * - Conflicts (HTTP 409) are flagged safely for user choice (Overwrite vs Keep Server).
  */
-export interface SyncProgressUpdate {
-  completed: number;
-  total: number;
-  currentLabel: string;
-}
-
 export async function syncOfflineQueue(
   onProgress?: (progress: SyncProgressUpdate) => void,
 ): Promise<{
   synced: number;
   failed: number;
+  conflicts: number;
 }> {
   if (typeof navigator !== "undefined" && !navigator.onLine) {
-    return { synced: 0, failed: 0 };
+    return { synced: 0, failed: 0, conflicts: 0 };
   }
 
   if (activeSyncPromise) {
@@ -171,15 +270,23 @@ export async function syncOfflineQueue(
   }
 
   activeSyncPromise = (async () => {
-    const items = await getQueuedActions();
-    if (items.length === 0) return { synced: 0, failed: 0 };
+    const allItems = await getQueuedActions();
+    const runnable = allItems.filter((item) => !item.conflict);
+    if (runnable.length === 0) {
+      return {
+        synced: 0,
+        failed: 0,
+        conflicts: allItems.filter((i) => i.conflict).length,
+      };
+    }
 
-    const total = items.length;
+    const total = runnable.length;
     let synced = 0;
     let failed = 0;
+    let conflicts = 0;
     let processed = 0;
 
-    for (const item of items) {
+    for (const item of runnable) {
       if (typeof navigator !== "undefined" && !navigator.onLine) {
         break;
       }
@@ -199,11 +306,14 @@ export async function syncOfflineQueue(
             type: item.type,
             eventId: item.eventId,
             payload: item.payload,
+            baseUpdatedAt: item.baseUpdatedAt,
+            force: Boolean(item.force),
           }),
         });
 
         const data = (await res.json().catch(() => null)) as {
           ok?: boolean;
+          conflict?: boolean;
           error?: string;
         } | null;
 
@@ -217,6 +327,17 @@ export async function syncOfflineQueue(
             total,
             currentLabel: item.label,
           });
+        } else if (res.status === 409 && data?.conflict) {
+          // Conflict detected — preserve safely for user resolution
+          await putQueuedAction({
+            ...item,
+            conflict: true,
+            attempts: (item.attempts ?? 0) + 1,
+            lastError:
+              data.error ?? "Modified by another user while you were offline.",
+          });
+          conflicts += 1;
+          processed += 1;
         } else {
           // NEVER delete unconfirmed data; preserve safely with error details for retry
           const errMessage =
@@ -246,7 +367,7 @@ export async function syncOfflineQueue(
       }
     }
 
-    return { synced, failed };
+    return { synced, failed, conflicts };
   })();
 
   try {
@@ -265,6 +386,7 @@ export async function runOfflineCapableAction<
     eventId?: string;
     payload: unknown;
     label: string;
+    baseUpdatedAt?: string;
   };
 }): Promise<{ ok: true; queuedOffline: boolean } | { ok: false; error: string }> {
   if (typeof navigator !== "undefined" && !navigator.onLine) {

@@ -65,6 +65,7 @@ export default async function EventShoppingPage({
     assignedToName: i.assignedTo?.name ?? null,
     createdById: i.createdById,
     notes: i.notes,
+    updatedAt: i.updatedAt.toISOString(),
   }));
 
   return (

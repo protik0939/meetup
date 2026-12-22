@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LogOut, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { signOut } from "@/lib/auth-client";
+import { clearAllOfflineCachesAndQueue } from "@/lib/offline-queue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/avatar";
@@ -26,6 +27,7 @@ export function TopNavbar({
   const router = useRouter();
 
   async function handleSignOut() {
+    await clearAllOfflineCachesAndQueue();
     await signOut();
     toast.success("Signed out");
     router.push("/login");

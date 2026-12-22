@@ -31,6 +31,7 @@ export interface ShoppingRecord {
   assignedToName: string | null;
   createdById: string;
   notes: string | null;
+  updatedAt?: string;
 }
 
 export function ShoppingClient({
@@ -155,6 +156,7 @@ export function ShoppingClient({
         eventId,
         payload,
         label: `Update "${item.name}"`,
+        baseUpdatedAt: item.updatedAt,
       },
     });
 

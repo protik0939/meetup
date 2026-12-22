@@ -97,6 +97,7 @@ export default async function EventSettingsPage({
         currency: event.currency,
         status: event.status,
         visibility: event.visibility,
+        updatedAt: event.updatedAt.toISOString(),
       }}
       enabledModules={enabledModules}
       customFields={customFields}

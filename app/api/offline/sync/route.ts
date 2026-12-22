@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { prisma } from "@/lib/prisma";
 import { updateMyRsvpAction } from "@/lib/actions/members";
 import { updateProfileAction } from "@/lib/actions/profile";
 import { updateEventAction } from "@/lib/actions/events";
@@ -45,7 +46,17 @@ const syncPayloadSchema = z.object({
   ]),
   eventId: z.string().optional(),
   payload: z.unknown(),
+  baseUpdatedAt: z.string().optional(),
+  force: z.boolean().optional(),
 });
+
+function isNewerThanBase(serverDate: Date, baseIso?: string): boolean {
+  if (!baseIso) return false;
+  const baseMs = new Date(baseIso).getTime();
+  if (Number.isNaN(baseMs)) return false;
+  // 1-second grace window for timestamp rounding
+  return serverDate.getTime() > baseMs + 1000;
+}
 
 function extractStringField(payload: unknown, key: string): string {
   if (typeof payload === "object" && payload !== null && key in payload) {
@@ -72,7 +83,110 @@ export async function POST(request: Request) {
     );
   }
 
-  const { type, eventId, payload } = parsed.data;
+  const { type, eventId, payload, baseUpdatedAt, force } = parsed.data;
+
+  // Optimistic Concurrency / Conflict Resolution check (unless user explicitly chose Force Overwrite)
+  if (baseUpdatedAt && !force) {
+    if (type === "task.update" && eventId) {
+      const taskId = extractStringField(payload, "taskId");
+      const current = await prisma.task.findFirst({
+        where: { id: taskId, eventId },
+        select: { updatedAt: true },
+      });
+      if (!current) {
+        return NextResponse.json(
+          {
+            ok: false,
+            conflict: true,
+            error: "This task was deleted by another member while you were offline.",
+          },
+          { status: 409 },
+        );
+      }
+      if (isNewerThanBase(current.updatedAt, baseUpdatedAt)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            conflict: true,
+            error:
+              "This task was modified by another member while you were offline.",
+          },
+          { status: 409 },
+        );
+      }
+    } else if (type === "shopping.update" && eventId) {
+      const itemId = extractStringField(payload, "itemId");
+      const current = await prisma.shoppingItem.findFirst({
+        where: { id: itemId, eventId },
+        select: { updatedAt: true },
+      });
+      if (!current) {
+        return NextResponse.json(
+          {
+            ok: false,
+            conflict: true,
+            error:
+              "This shopping item was deleted by another member while you were offline.",
+          },
+          { status: 409 },
+        );
+      }
+      if (isNewerThanBase(current.updatedAt, baseUpdatedAt)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            conflict: true,
+            error:
+              "This shopping item was updated by another member while you were offline.",
+          },
+          { status: 409 },
+        );
+      }
+    } else if (type === "event.update" && eventId) {
+      const current = await prisma.event.findUnique({
+        where: { id: eventId },
+        select: { updatedAt: true },
+      });
+      if (!current) {
+        return NextResponse.json(
+          {
+            ok: false,
+            conflict: true,
+            error: "This event was deleted while you were offline.",
+          },
+          { status: 409 },
+        );
+      }
+      if (isNewerThanBase(current.updatedAt, baseUpdatedAt)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            conflict: true,
+            error:
+              "Event settings were updated by another organizer while you were offline.",
+          },
+          { status: 409 },
+        );
+      }
+    } else if (type === "profile.update") {
+      const current = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { updatedAt: true },
+      });
+      if (current && isNewerThanBase(current.updatedAt, baseUpdatedAt)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            conflict: true,
+            error:
+              "Your profile was updated on another device while you were offline.",
+          },
+          { status: 409 },
+        );
+      }
+    }
+  }
+
   let result: { ok: boolean; error?: string };
 
   switch (type) {

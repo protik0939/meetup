@@ -49,6 +49,7 @@ export default async function EventTasksPage({
     dueDate: t.dueDate ? t.dueDate.toISOString() : null,
     assigneeId: t.assigneeId,
     assigneeName: t.assignee?.name ?? null,
+    updatedAt: t.updatedAt.toISOString(),
   }));
 
   return (

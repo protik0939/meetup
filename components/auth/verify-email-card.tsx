@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Loader2, Mail, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { authClient, signOut } from "@/lib/auth-client";
+import { clearAllOfflineCachesAndQueue } from "@/lib/offline-queue";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -154,6 +155,7 @@ export function VerifyEmailCard({
               <button
                 type="button"
                 onClick={async () => {
+                  await clearAllOfflineCachesAndQueue();
                   await signOut();
                   router.push("/login");
                   router.refresh();

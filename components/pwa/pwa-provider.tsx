@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  forceSyncQueuedItem,
   getQueuedActions,
   removeQueuedAction,
   syncOfflineQueue,
@@ -22,6 +23,7 @@ import {
   type SyncProgressUpdate,
 } from "@/lib/offline-queue";
 import { Modal } from "@/components/ui/modal";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 
@@ -115,6 +117,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     done: false,
   });
   const [queueModalOpen, setQueueModalOpen] = React.useState(false);
+  const [resolvingId, setResolvingId] = React.useState<string | null>(null);
 
   const cacheHideTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -135,7 +138,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     setSyncing(true);
     setSyncCompleteFlash(false);
     try {
-      const { synced, failed } = await syncOfflineQueue((progress) => {
+      const { synced, failed, conflicts } = await syncOfflineQueue((progress) => {
         setSyncProgress(progress);
       });
       await refreshQueue();
@@ -151,12 +154,18 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         );
         router.refresh();
         void prefetchAppRoutesForOffline();
-      } else if (failed > 0) {
+      }
+      if (conflicts > 0) {
+        setSyncProgress(null);
+        toast.warning(
+          `${conflicts} sync ${conflicts === 1 ? "conflict" : "conflicts"} detected. Open Queue to choose whether to keep server version or overwrite.`,
+        );
+      } else if (failed > 0 && synced === 0) {
         setSyncProgress(null);
         toast.error(
           "Some offline changes could not sync yet. Your data is safely kept in the queue.",
         );
-      } else {
+      } else if (synced === 0) {
         setSyncProgress(null);
       }
     } finally {
@@ -282,7 +291,21 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
   async function handleDiscardItem(id: string) {
     await removeQueuedAction(id);
-    toast.info("Removed item from offline queue.");
+    toast.info("Kept server version and removed local item.");
+  }
+
+  async function handleForceOverwrite(id: string) {
+    if (resolvingId) return;
+    setResolvingId(id);
+    const res = await forceSyncQueuedItem(id);
+    setResolvingId(null);
+    await refreshQueue();
+    if (!res.ok) {
+      toast.error(res.error ?? "Could not overwrite server record.");
+      return;
+    }
+    toast.success("Overwrote server with your offline version!");
+    router.refresh();
   }
 
   const showCornerWidget =
@@ -452,33 +475,71 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
               {queuedItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-start justify-between gap-3 rounded-xl border border-border bg-[#0f1116] p-3"
+                  className={`space-y-2 rounded-xl border bg-[#0f1116] p-3 ${
+                    item.conflict ? "border-amber-500/45" : "border-border"
+                  }`}
                 >
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="truncate text-xs font-semibold text-white">
-                      {item.label}
-                    </p>
-                    <p className="text-[11px] text-zinc-500">
-                      {item.type} • Queued{" "}
-                      {formatDistanceToNow(new Date(item.createdAt), {
-                        addSuffix: true,
-                      })}
-                    </p>
-                    {item.lastError && (
-                      <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-amber-300">
-                        <AlertCircle className="h-3 w-3 shrink-0" />
-                        {item.lastError}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="truncate text-xs font-semibold text-white">
+                          {item.label}
+                        </p>
+                        {item.conflict && (
+                          <Badge variant="warning" className="text-[10px]">
+                            Conflict
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-zinc-500">
+                        {item.type} • Queued{" "}
+                        {formatDistanceToNow(new Date(item.createdAt), {
+                          addSuffix: true,
+                        })}
                       </p>
+                      {item.lastError && (
+                        <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-amber-300">
+                          <AlertCircle className="h-3 w-3 shrink-0" />
+                          {item.lastError}
+                        </p>
+                      )}
+                    </div>
+                    {!item.conflict && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDiscardItem(item.id)}
+                        title="Discard queued item"
+                        className="rounded-lg p-1.5 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleDiscardItem(item.id)}
-                    title="Discard queued item"
-                    className="rounded-lg p-1.5 text-zinc-500 hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+
+                  {item.conflict && isOnline && (
+                    <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={resolvingId === item.id}
+                        onClick={() => void handleForceOverwrite(item.id)}
+                      >
+                        {resolvingId === item.id && (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        )}
+                        Overwrite Server
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={resolvingId === item.id}
+                        onClick={() => void handleDiscardItem(item.id)}
+                      >
+                        Keep Server Version
+                      </Button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -1,7 +1,12 @@
-const STATIC_CACHE = "meetup-static-v2";
-const PAGE_CACHE = "meetup-pages-v2";
-const API_CACHE = "meetup-api-v2";
+const STATIC_CACHE = "meetuplex-static-v3";
+const PAGE_CACHE = "meetuplex-pages-v3";
+const API_CACHE = "meetuplex-api-v3";
 const ALL_CACHES = [STATIC_CACHE, PAGE_CACHE, API_CACHE];
+const MAX_PAGE_ENTRIES = 80;
+const MAX_API_ENTRIES = 40;
+
+const OFFLINE_DB_NAME = "meetup-offline-db";
+const OFFLINE_STORE = "mutation_queue";
 
 const PRECACHE_URLS = [
   "/",
@@ -11,6 +16,19 @@ const PRECACHE_URLS = [
   "/pwa/icon-512x512.png",
   "/manifest.webmanifest",
 ];
+
+async function trimCache(cacheName, maxEntries) {
+  try {
+    const cache = await caches.open(cacheName);
+    const keys = await cache.keys();
+    if (keys.length > maxEntries) {
+      const toDelete = keys.slice(0, keys.length - maxEntries);
+      await Promise.all(toDelete.map((k) => cache.delete(k)));
+    }
+  } catch {
+    // ignore trim errors
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -49,10 +67,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache auth or cron endpoints
+  // Never cache auth, cron, or offline route-list endpoints
   if (
     url.pathname.startsWith("/api/auth") ||
-    url.pathname.startsWith("/api/cron")
+    url.pathname.startsWith("/api/cron") ||
+    url.pathname.startsWith("/api/offline")
   ) {
     return;
   }
@@ -63,7 +82,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/pwa/") ||
     url.pathname === "/Logo.png" ||
     url.pathname === "/icon.png" ||
-    /\.(?:js|css|woff2?|png|jpg|jpeg|webp|svg|ico)$/i.test(url.pathname)
+    /\.(?:js|css|woff2?|png|jpg|jpeg|webp|avif|svg|ico)$/i.test(url.pathname)
   ) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
@@ -96,6 +115,7 @@ self.addEventListener("fetch", (event) => {
           const fresh = await fetch(request);
           if (fresh && fresh.ok) {
             cache.put(request, fresh.clone()).catch(() => undefined);
+            event.waitUntil(trimCache(API_CACHE, MAX_API_ENTRIES));
           }
           return fresh;
         } catch {
@@ -121,6 +141,7 @@ self.addEventListener("fetch", (event) => {
         const fresh = await fetch(request);
         if (fresh && fresh.ok) {
           cache.put(request, fresh.clone()).catch(() => undefined);
+          event.waitUntil(trimCache(PAGE_CACHE, MAX_PAGE_ENTRIES));
         }
         return fresh;
       } catch {
@@ -137,24 +158,121 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Background Sync trigger when connectivity resumes
+// ==========================================
+// True Closed-Tab Background Sync Helpers
+// ==========================================
+
+function openSwOfflineDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(OFFLINE_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(OFFLINE_STORE)) {
+        db.createObjectStore(OFFLINE_STORE, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function runSwClosedTabSync() {
+  let db;
+  try {
+    db = await openSwOfflineDb();
+    const items = await new Promise((resolve, reject) => {
+      const tx = db.transaction(OFFLINE_STORE, "readonly");
+      const req = tx.objectStore(OFFLINE_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+
+    items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+    for (const item of items) {
+      if (item.conflict) continue; // Needs user choice when app opens
+
+      try {
+        const res = await fetch("/api/offline/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            type: item.type,
+            eventId: item.eventId,
+            payload: item.payload,
+            baseUpdatedAt: item.baseUpdatedAt,
+            force: Boolean(item.force),
+          }),
+        });
+
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.ok === true) {
+          // Confirmed synced — safe to delete from IndexedDB
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(OFFLINE_STORE, "readwrite");
+            tx.objectStore(OFFLINE_STORE).delete(item.id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } else if (res.status === 409 && data && data.conflict) {
+          // Mark conflict safely without deleting
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(OFFLINE_STORE, "readwrite");
+            tx.objectStore(OFFLINE_STORE).put({
+              ...item,
+              conflict: true,
+              attempts: (item.attempts || 0) + 1,
+              lastError:
+                data.error || "Modified by another user while offline.",
+            });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } else if (res.status === 401 || res.status >= 500) {
+          break;
+        }
+      } catch {
+        break;
+      }
+    }
+  } finally {
+    if (db) db.close();
+  }
+}
+
+// Background Sync trigger when connectivity resumes (works with open OR closed tabs)
 self.addEventListener("sync", (event) => {
   if (event.tag === "meetup-offline-sync") {
     event.waitUntil(
       self.clients
         .matchAll({ type: "window", includeUncontrolled: true })
-        .then((clients) => {
-          for (const client of clients) {
-            client.postMessage({ type: "MEETUP_TRIGGER_SYNC" });
+        .then(async (clients) => {
+          if (clients.length > 0) {
+            for (const client of clients) {
+              client.postMessage({ type: "MEETUP_TRIGGER_SYNC" });
+            }
+          } else {
+            await runSwClosedTabSync();
           }
         }),
     );
   }
 });
 
-// Proactive whole-webapp offline caching triggered while user is online
+// Proactive whole-webapp offline caching & sign-out cache invalidation
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "MEETUP_PREFETCH_ROUTES" && Array.isArray(event.data.urls)) {
+  if (event.data?.type === "MEETUP_CLEAR_USER_CACHES") {
+    event.waitUntil(
+      Promise.all([caches.delete(PAGE_CACHE), caches.delete(API_CACHE)]),
+    );
+    return;
+  }
+
+  if (
+    event.data?.type === "MEETUP_PREFETCH_ROUTES" &&
+    Array.isArray(event.data.urls)
+  ) {
     const urls = event.data.urls.filter(
       (u) => typeof u === "string" && u.startsWith("/"),
     );
@@ -208,6 +326,7 @@ self.addEventListener("message", (event) => {
             done: completed >= total,
           });
         }
+        await trimCache(PAGE_CACHE, MAX_PAGE_ENTRIES);
       }),
     );
   }
