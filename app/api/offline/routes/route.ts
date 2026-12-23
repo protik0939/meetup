@@ -51,6 +51,7 @@ export async function GET() {
     const base = `/events/${m.event.id}`;
     urls.add(base);
     urls.add(`${base}/members`);
+    urls.add(`${base}/chat`);
 
     for (const mod of m.event.modules) {
       const slug = slugByModule.get(mod.moduleKey);

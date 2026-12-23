@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { hasEventPermission, requireEventMembership } from "@/lib/permissions";
 import { ModuleDisabledCard } from "@/components/events/module-disabled-card";
 import { TasksClient, type TaskItem } from "@/components/events/tasks-client";
 
-export default async function EventTasksPage({
+async function EventTasksContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
@@ -60,5 +61,23 @@ export default async function EventTasksPage({
       tasks={items}
       members={members.map((m) => ({ userId: m.userId, name: m.user.name }))}
     />
+  );
+}
+
+export default function EventTasksPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center rounded-3xl border border-border bg-[#13151b] text-sm text-zinc-400">
+          Loading tasks...
+        </div>
+      }
+    >
+      <EventTasksContent params={params} />
+    </Suspense>
   );
 }

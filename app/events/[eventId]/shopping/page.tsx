@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { hasEventPermission, requireEventMembership } from "@/lib/permissions";
 import { ModuleDisabledCard } from "@/components/events/module-disabled-card";
@@ -6,7 +7,7 @@ import {
   type ShoppingRecord,
 } from "@/components/events/shopping-client";
 
-export default async function EventShoppingPage({
+async function EventShoppingContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
@@ -77,5 +78,23 @@ export default async function EventShoppingPage({
       items={records}
       members={members.map((m) => ({ userId: m.userId, name: m.user.name }))}
     />
+  );
+}
+
+export default function EventShoppingPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center rounded-3xl border border-border bg-[#13151b] text-sm text-zinc-400">
+          Loading shopping list...
+        </div>
+      }
+    >
+      <EventShoppingContent params={params} />
+    </Suspense>
   );
 }

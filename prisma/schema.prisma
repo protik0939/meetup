@@ -42,6 +42,7 @@ enum RsvpStatus {
 enum ModuleKey {
   DASHBOARD
   MEMBERS
+  CHAT
   FINANCE
   TASKS
   SHOPPING
@@ -94,6 +95,7 @@ enum AnnouncementPriority {
 enum NotificationType {
   NEW_EVENT
   JOIN_REQUEST
+  CHAT_MESSAGE
   EVENT_REMINDER
   TASK_DUE
   POLL_CLOSING
@@ -156,6 +158,7 @@ model User {
   createdReminders      EventReminder[]    @relation("ReminderCreator")
   joinRequests          EventJoinRequest[] @relation("JoinRequester")
   reviewedJoinRequests  EventJoinRequest[] @relation("JoinReviewer")
+  chatMessages          EventMessage[]     @relation("MessageSender")
 
   @@map("user")
 }
@@ -266,6 +269,7 @@ model Event {
   notifications      Notification[]
   reminders          EventReminder[]
   joinRequests       EventJoinRequest[]
+  messages           EventMessage[]
 
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
@@ -324,11 +328,12 @@ model EventMember {
   notes        String?
   invitedById  String?
   invitedBy    User?         @relation("MemberInviter", fields: [invitedById], references: [id], onDelete: SetNull)
-  invitationId String?
-  invitation   Invitation?   @relation(fields: [invitationId], references: [id], onDelete: SetNull)
-  payments     Payment[]
-  joinedAt     DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  invitationId   String?
+  invitation     Invitation?   @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+  payments       Payment[]
+  lastChatReadAt DateTime?
+  joinedAt       DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   @@unique([eventId, userId])
   @@index([eventId])
@@ -679,4 +684,25 @@ model EventJoinRequest {
   @@index([eventId, status])
   @@index([userId])
   @@map("event_join_request")
+}
+
+model EventMessage {
+  id            String         @id @default(cuid())
+  eventId       String
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  senderId      String
+  sender        User           @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  content       String         @default("")
+  imageUrl      String?
+  imagePublicId String?
+  replyToId     String?
+  replyTo       EventMessage?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies       EventMessage[] @relation("MessageReplies")
+  deletedAt     DateTime?
+  deletedByName String?
+  createdAt     DateTime       @default(now())
+
+  @@index([eventId, createdAt])
+  @@index([senderId])
+  @@map("event_message")
 }

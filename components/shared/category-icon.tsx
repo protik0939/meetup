@@ -9,6 +9,7 @@ import {
   Heart,
   LayoutDashboard,
   Megaphone,
+  MessageSquare,
   Music,
   ShoppingBag,
   Sparkles,
@@ -35,6 +36,7 @@ const ICON_MAP = {
   ShoppingBag,
   BarChart3,
   Megaphone,
+  MessageSquare,
   Activity,
 } as const;
 

@@ -76,7 +76,9 @@ export async function POST(request: Request) {
         ? "receipts"
         : purpose === "avatar"
           ? "avatars"
-          : "covers";
+          : purpose === "chat"
+            ? "chat"
+            : "covers";
     const folder = eventId
       ? `meetup/events/${eventId}/${safePurpose}`
       : `meetup/users/${session.user.id}/${safePurpose}`;

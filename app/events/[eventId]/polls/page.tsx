@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { hasEventPermission, requireEventMembership } from "@/lib/permissions";
 import { ModuleDisabledCard } from "@/components/events/module-disabled-card";
 import { PollsClient, type PollRecord } from "@/components/events/polls-client";
 
-export default async function EventPollsPage({
+async function EventPollsContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
@@ -74,5 +75,23 @@ export default async function EventPollsPage({
       canManagePolls={hasEventPermission(member, "polls.manage")}
       polls={records}
     />
+  );
+}
+
+export default function EventPollsPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center rounded-3xl border border-border bg-[#13151b] text-sm text-zinc-400">
+          Loading polls...
+        </div>
+      }
+    >
+      <EventPollsContent params={params} />
+    </Suspense>
   );
 }

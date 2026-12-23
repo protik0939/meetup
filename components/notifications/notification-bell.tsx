@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -52,8 +53,13 @@ export function NotificationBell({
   align?: "left" | "right";
 }) {
   const router = useRouter();
-  const containerRef = React.useRef<HTMLDivElement>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
   const [open, setOpen] = React.useState(false);
+  const [panelPos, setPanelPos] = React.useState<{
+    top: number;
+    left: number;
+  } | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [subscribing, setSubscribing] = React.useState(false);
   const [testing, setTesting] = React.useState(false);
@@ -160,29 +166,52 @@ export function NotificationBell({
     };
   }, [fetchNotifications]);
 
+  const computePanelPos = React.useCallback(() => {
+    if (typeof window === "undefined" || !buttonRef.current) return;
+    const rect = buttonRef.current.getBoundingClientRect();
+    const panelWidth = 384;
+    const margin = 12;
+    const rawLeft = align === "left" ? rect.left : rect.right - panelWidth;
+    const clampedLeft = Math.max(
+      margin,
+      Math.min(rawLeft, window.innerWidth - panelWidth - margin),
+    );
+    const top = Math.min(rect.bottom + 8, window.innerHeight - 240);
+    setPanelPos({ top, left: clampedLeft });
+  }, [align]);
+
   React.useEffect(() => {
     if (!open) return;
+    computePanelPos();
+
     function handleOutside(e: MouseEvent) {
+      const target = e.target as Node;
       if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
+        buttonRef.current?.contains(target) ||
+        panelRef.current?.contains(target)
       ) {
-        setOpen(false);
+        return;
       }
+      setOpen(false);
     }
     function handleKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
     }
+    window.addEventListener("resize", computePanelPos);
+    window.addEventListener("scroll", computePanelPos, true);
     document.addEventListener("mousedown", handleOutside);
     window.addEventListener("keydown", handleKey);
     return () => {
+      window.removeEventListener("resize", computePanelPos);
+      window.removeEventListener("scroll", computePanelPos, true);
       document.removeEventListener("mousedown", handleOutside);
       window.removeEventListener("keydown", handleKey);
     };
-  }, [open]);
+  }, [open, computePanelPos]);
 
   async function handleToggleOpen() {
     const next = !open;
+    if (next) computePanelPos();
     setOpen(next);
     if (next) {
       setLoading(true);
@@ -344,8 +373,9 @@ export function NotificationBell({
     permission === "default" || (permission === "granted" && !pushSubscribed);
 
   return (
-    <div ref={containerRef} className="relative">
+    <div className="relative">
       <button
+        ref={buttonRef}
         type="button"
         onClick={handleToggleOpen}
         aria-label="Notifications"
@@ -367,20 +397,27 @@ export function NotificationBell({
         ) : null}
       </button>
 
-      {open && (
-        <>
-          {/* Mobile backdrop */}
-          <div
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] sm:hidden"
-            onClick={() => setOpen(false)}
-          />
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <>
+            {/* Mobile backdrop */}
+            <div
+              className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-[1px] sm:hidden"
+              onClick={() => setOpen(false)}
+            />
 
-          <div
-            className={cn(
-              "fixed inset-x-3 top-16 z-50 flex max-h-[82vh] flex-col overflow-hidden rounded-2xl border border-border bg-[#13151b] shadow-2xl sm:absolute sm:inset-x-auto sm:top-12 sm:w-96 sm:max-h-[540px]",
-              align === "left" ? "sm:left-0" : "sm:right-0",
-            )}
-          >
+            <div
+              ref={panelRef}
+              style={
+                panelPos && typeof window !== "undefined" && window.innerWidth >= 640
+                  ? { top: panelPos.top, left: panelPos.left }
+                  : undefined
+              }
+              className={cn(
+                "fixed inset-x-3 top-16 z-[70] flex max-h-[82vh] flex-col overflow-hidden rounded-2xl border border-border bg-[#13151b] shadow-2xl sm:inset-x-auto sm:w-96 sm:max-h-[540px]",
+              )}
+            >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div className="flex items-center gap-2">
@@ -551,9 +588,10 @@ export function NotificationBell({
                 </div>
               )}
             </div>
-          </div>
-        </>
-      )}
+            </div>
+          </>,
+          document.body,
+        )}
     </div>
   );
 }

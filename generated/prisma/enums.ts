@@ -59,6 +59,7 @@ export type RsvpStatus = (typeof RsvpStatus)[keyof typeof RsvpStatus]
 export const ModuleKey = {
   DASHBOARD: 'DASHBOARD',
   MEMBERS: 'MEMBERS',
+  CHAT: 'CHAT',
   FINANCE: 'FINANCE',
   TASKS: 'TASKS',
   SHOPPING: 'SHOPPING',
@@ -132,6 +133,7 @@ export type AnnouncementPriority = (typeof AnnouncementPriority)[keyof typeof An
 export const NotificationType = {
   NEW_EVENT: 'NEW_EVENT',
   JOIN_REQUEST: 'JOIN_REQUEST',
+  CHAT_MESSAGE: 'CHAT_MESSAGE',
   EVENT_REMINDER: 'EVENT_REMINDER',
   TASK_DUE: 'TASK_DUE',
   POLL_CLOSING: 'POLL_CLOSING',

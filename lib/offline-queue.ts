@@ -17,7 +17,8 @@ export type OfflineActionType =
   | "announcement.delete"
   | "payment.submit"
   | "expense.create"
-  | "expense.delete";
+  | "expense.delete"
+  | "chat.send";
 
 export interface QueuedOfflineMutation {
   id: string;

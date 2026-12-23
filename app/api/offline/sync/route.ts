@@ -22,6 +22,7 @@ import {
   deleteExpenseAction,
   submitPaymentAction,
 } from "@/lib/actions/finance";
+import { sendChatMessageAction } from "@/lib/actions/chat";
 import { getSession } from "@/lib/permissions";
 
 const syncPayloadSchema = z.object({
@@ -43,6 +44,7 @@ const syncPayloadSchema = z.object({
     "payment.submit",
     "expense.create",
     "expense.delete",
+    "chat.send",
   ]),
   eventId: z.string().optional(),
   payload: z.unknown(),
@@ -262,6 +264,10 @@ export async function POST(request: Request) {
     case "expense.delete":
       if (!eventId) return NextResponse.json({ ok: false, error: "Missing eventId" }, { status: 400 });
       result = await deleteExpenseAction(eventId, extractStringField(payload, "expenseId"));
+      break;
+    case "chat.send":
+      if (!eventId) return NextResponse.json({ ok: false, error: "Missing eventId" }, { status: 400 });
+      result = await sendChatMessageAction(eventId, payload);
       break;
   }
 

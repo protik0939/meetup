@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { hasEventPermission, requireEventMembership } from "@/lib/permissions";
 import { ModuleDisabledCard } from "@/components/events/module-disabled-card";
@@ -8,7 +9,7 @@ import {
   type PaymentRecord,
 } from "@/components/events/finance-client";
 
-export default async function EventFinancePage({
+async function EventFinanceContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
@@ -134,5 +135,23 @@ export default async function EventFinancePage({
       members={members.map((m) => ({ userId: m.userId, name: m.user.name }))}
       splitRows={splitRows}
     />
+  );
+}
+
+export default function EventFinancePage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center rounded-3xl border border-border bg-[#13151b] text-sm text-zinc-400">
+          Loading finance...
+        </div>
+      }
+    >
+      <EventFinanceContent params={params} />
+    </Suspense>
   );
 }

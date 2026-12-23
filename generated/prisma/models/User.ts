@@ -294,6 +294,7 @@ export type UserWhereInput = {
   createdReminders?: Prisma.EventReminderListRelationFilter
   joinRequests?: Prisma.EventJoinRequestListRelationFilter
   reviewedJoinRequests?: Prisma.EventJoinRequestListRelationFilter
+  chatMessages?: Prisma.EventMessageListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -337,6 +338,7 @@ export type UserOrderByWithRelationInput = {
   createdReminders?: Prisma.EventReminderOrderByRelationAggregateInput
   joinRequests?: Prisma.EventJoinRequestOrderByRelationAggregateInput
   reviewedJoinRequests?: Prisma.EventJoinRequestOrderByRelationAggregateInput
+  chatMessages?: Prisma.EventMessageOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -383,6 +385,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdReminders?: Prisma.EventReminderListRelationFilter
   joinRequests?: Prisma.EventJoinRequestListRelationFilter
   reviewedJoinRequests?: Prisma.EventJoinRequestListRelationFilter
+  chatMessages?: Prisma.EventMessageListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -470,6 +473,7 @@ export type UserCreateInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -513,6 +517,7 @@ export type UserUncheckedCreateInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserUpdateInput = {
@@ -556,6 +561,7 @@ export type UserUpdateInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -599,6 +605,7 @@ export type UserUncheckedUpdateInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1101,6 +1108,20 @@ export type UserUpdateOneWithoutReviewedJoinRequestsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReviewedJoinRequestsInput, Prisma.UserUpdateWithoutReviewedJoinRequestsInput>, Prisma.UserUncheckedUpdateWithoutReviewedJoinRequestsInput>
 }
 
+export type UserCreateNestedOneWithoutChatMessagesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutChatMessagesInput, Prisma.UserUncheckedCreateWithoutChatMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatMessagesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutChatMessagesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutChatMessagesInput, Prisma.UserUncheckedCreateWithoutChatMessagesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatMessagesInput
+  upsert?: Prisma.UserUpsertWithoutChatMessagesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutChatMessagesInput, Prisma.UserUpdateWithoutChatMessagesInput>, Prisma.UserUncheckedUpdateWithoutChatMessagesInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id: string
   name: string
@@ -1141,6 +1162,7 @@ export type UserCreateWithoutSessionsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1183,6 +1205,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1241,6 +1264,7 @@ export type UserUpdateWithoutSessionsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1283,6 +1307,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -1325,6 +1350,7 @@ export type UserCreateWithoutAccountsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -1367,6 +1393,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -1425,6 +1452,7 @@ export type UserUpdateWithoutAccountsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -1467,6 +1495,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutCreatedCategoriesInput = {
@@ -1509,6 +1538,7 @@ export type UserCreateWithoutCreatedCategoriesInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutCreatedCategoriesInput = {
@@ -1551,6 +1581,7 @@ export type UserUncheckedCreateWithoutCreatedCategoriesInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutCreatedCategoriesInput = {
@@ -1609,6 +1640,7 @@ export type UserUpdateWithoutCreatedCategoriesInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedCategoriesInput = {
@@ -1651,6 +1683,7 @@ export type UserUncheckedUpdateWithoutCreatedCategoriesInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutOwnedEventsInput = {
@@ -1693,6 +1726,7 @@ export type UserCreateWithoutOwnedEventsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutOwnedEventsInput = {
@@ -1735,6 +1769,7 @@ export type UserUncheckedCreateWithoutOwnedEventsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutOwnedEventsInput = {
@@ -1793,6 +1828,7 @@ export type UserUpdateWithoutOwnedEventsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedEventsInput = {
@@ -1835,6 +1871,7 @@ export type UserUncheckedUpdateWithoutOwnedEventsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -1877,6 +1914,7 @@ export type UserCreateWithoutMembershipsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -1919,6 +1957,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -1966,6 +2005,7 @@ export type UserCreateWithoutInvitedMembersInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutInvitedMembersInput = {
@@ -2008,6 +2048,7 @@ export type UserUncheckedCreateWithoutInvitedMembersInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutInvitedMembersInput = {
@@ -2066,6 +2107,7 @@ export type UserUpdateWithoutMembershipsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -2108,6 +2150,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUpsertWithoutInvitedMembersInput = {
@@ -2161,6 +2204,7 @@ export type UserUpdateWithoutInvitedMembersInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitedMembersInput = {
@@ -2203,6 +2247,7 @@ export type UserUncheckedUpdateWithoutInvitedMembersInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutCreatedInvitationsInput = {
@@ -2245,6 +2290,7 @@ export type UserCreateWithoutCreatedInvitationsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutCreatedInvitationsInput = {
@@ -2287,6 +2333,7 @@ export type UserUncheckedCreateWithoutCreatedInvitationsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutCreatedInvitationsInput = {
@@ -2345,6 +2392,7 @@ export type UserUpdateWithoutCreatedInvitationsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedInvitationsInput = {
@@ -2387,6 +2435,7 @@ export type UserUncheckedUpdateWithoutCreatedInvitationsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutPaymentsInput = {
@@ -2429,6 +2478,7 @@ export type UserCreateWithoutPaymentsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutPaymentsInput = {
@@ -2471,6 +2521,7 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutPaymentsInput = {
@@ -2518,6 +2569,7 @@ export type UserCreateWithoutVerifiedPaymentsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedPaymentsInput = {
@@ -2560,6 +2612,7 @@ export type UserUncheckedCreateWithoutVerifiedPaymentsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedPaymentsInput = {
@@ -2618,6 +2671,7 @@ export type UserUpdateWithoutPaymentsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentsInput = {
@@ -2660,6 +2714,7 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUpsertWithoutVerifiedPaymentsInput = {
@@ -2713,6 +2768,7 @@ export type UserUpdateWithoutVerifiedPaymentsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedPaymentsInput = {
@@ -2755,6 +2811,7 @@ export type UserUncheckedUpdateWithoutVerifiedPaymentsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutExpensesPaidInput = {
@@ -2797,6 +2854,7 @@ export type UserCreateWithoutExpensesPaidInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutExpensesPaidInput = {
@@ -2839,6 +2897,7 @@ export type UserUncheckedCreateWithoutExpensesPaidInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutExpensesPaidInput = {
@@ -2897,6 +2956,7 @@ export type UserUpdateWithoutExpensesPaidInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExpensesPaidInput = {
@@ -2939,6 +2999,7 @@ export type UserUncheckedUpdateWithoutExpensesPaidInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutAssignedTasksInput = {
@@ -2981,6 +3042,7 @@ export type UserCreateWithoutAssignedTasksInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTasksInput = {
@@ -3023,6 +3085,7 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTasksInput = {
@@ -3070,6 +3133,7 @@ export type UserCreateWithoutCreatedTasksInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTasksInput = {
@@ -3112,6 +3176,7 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTasksInput = {
@@ -3170,6 +3235,7 @@ export type UserUpdateWithoutAssignedTasksInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTasksInput = {
@@ -3212,6 +3278,7 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUpsertWithoutCreatedTasksInput = {
@@ -3265,6 +3332,7 @@ export type UserUpdateWithoutCreatedTasksInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTasksInput = {
@@ -3307,6 +3375,7 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutAssignedShoppingItemsInput = {
@@ -3349,6 +3418,7 @@ export type UserCreateWithoutAssignedShoppingItemsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutAssignedShoppingItemsInput = {
@@ -3391,6 +3461,7 @@ export type UserUncheckedCreateWithoutAssignedShoppingItemsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutAssignedShoppingItemsInput = {
@@ -3438,6 +3509,7 @@ export type UserCreateWithoutCreatedShoppingItemsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutCreatedShoppingItemsInput = {
@@ -3480,6 +3552,7 @@ export type UserUncheckedCreateWithoutCreatedShoppingItemsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutCreatedShoppingItemsInput = {
@@ -3538,6 +3611,7 @@ export type UserUpdateWithoutAssignedShoppingItemsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedShoppingItemsInput = {
@@ -3580,6 +3654,7 @@ export type UserUncheckedUpdateWithoutAssignedShoppingItemsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUpsertWithoutCreatedShoppingItemsInput = {
@@ -3633,6 +3708,7 @@ export type UserUpdateWithoutCreatedShoppingItemsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedShoppingItemsInput = {
@@ -3675,6 +3751,7 @@ export type UserUncheckedUpdateWithoutCreatedShoppingItemsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutCreatedPollsInput = {
@@ -3717,6 +3794,7 @@ export type UserCreateWithoutCreatedPollsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutCreatedPollsInput = {
@@ -3759,6 +3837,7 @@ export type UserUncheckedCreateWithoutCreatedPollsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutCreatedPollsInput = {
@@ -3817,6 +3896,7 @@ export type UserUpdateWithoutCreatedPollsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedPollsInput = {
@@ -3859,6 +3939,7 @@ export type UserUncheckedUpdateWithoutCreatedPollsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutPollVotesInput = {
@@ -3901,6 +3982,7 @@ export type UserCreateWithoutPollVotesInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutPollVotesInput = {
@@ -3943,6 +4025,7 @@ export type UserUncheckedCreateWithoutPollVotesInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutPollVotesInput = {
@@ -4001,6 +4084,7 @@ export type UserUpdateWithoutPollVotesInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPollVotesInput = {
@@ -4043,6 +4127,7 @@ export type UserUncheckedUpdateWithoutPollVotesInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutAnnouncementsInput = {
@@ -4085,6 +4170,7 @@ export type UserCreateWithoutAnnouncementsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutAnnouncementsInput = {
@@ -4127,6 +4213,7 @@ export type UserUncheckedCreateWithoutAnnouncementsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutAnnouncementsInput = {
@@ -4185,6 +4272,7 @@ export type UserUpdateWithoutAnnouncementsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAnnouncementsInput = {
@@ -4227,6 +4315,7 @@ export type UserUncheckedUpdateWithoutAnnouncementsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutAnnouncementReadsInput = {
@@ -4269,6 +4358,7 @@ export type UserCreateWithoutAnnouncementReadsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutAnnouncementReadsInput = {
@@ -4311,6 +4401,7 @@ export type UserUncheckedCreateWithoutAnnouncementReadsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutAnnouncementReadsInput = {
@@ -4369,6 +4460,7 @@ export type UserUpdateWithoutAnnouncementReadsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAnnouncementReadsInput = {
@@ -4411,6 +4503,7 @@ export type UserUncheckedUpdateWithoutAnnouncementReadsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutActivityLogsInput = {
@@ -4453,6 +4546,7 @@ export type UserCreateWithoutActivityLogsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutActivityLogsInput = {
@@ -4495,6 +4589,7 @@ export type UserUncheckedCreateWithoutActivityLogsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutActivityLogsInput = {
@@ -4553,6 +4648,7 @@ export type UserUpdateWithoutActivityLogsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivityLogsInput = {
@@ -4595,6 +4691,7 @@ export type UserUncheckedUpdateWithoutActivityLogsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutPushSubscriptionsInput = {
@@ -4637,6 +4734,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
@@ -4679,6 +4777,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutPushSubscriptionsInput = {
@@ -4737,6 +4836,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
@@ -4779,6 +4879,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -4821,6 +4922,7 @@ export type UserCreateWithoutNotificationsInput = {
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -4863,6 +4965,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -4921,6 +5024,7 @@ export type UserUpdateWithoutNotificationsInput = {
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -4963,6 +5067,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutCreatedRemindersInput = {
@@ -5005,6 +5110,7 @@ export type UserCreateWithoutCreatedRemindersInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutCreatedRemindersInput = {
@@ -5047,6 +5153,7 @@ export type UserUncheckedCreateWithoutCreatedRemindersInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutCreatedRemindersInput = {
@@ -5105,6 +5212,7 @@ export type UserUpdateWithoutCreatedRemindersInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedRemindersInput = {
@@ -5147,6 +5255,7 @@ export type UserUncheckedUpdateWithoutCreatedRemindersInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutJoinRequestsInput = {
@@ -5189,6 +5298,7 @@ export type UserCreateWithoutJoinRequestsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutJoinRequestsInput = {
@@ -5231,6 +5341,7 @@ export type UserUncheckedCreateWithoutJoinRequestsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutJoinRequestsInput = {
@@ -5278,6 +5389,7 @@ export type UserCreateWithoutReviewedJoinRequestsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
+  chatMessages?: Prisma.EventMessageCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutReviewedJoinRequestsInput = {
@@ -5320,6 +5432,7 @@ export type UserUncheckedCreateWithoutReviewedJoinRequestsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
   joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
+  chatMessages?: Prisma.EventMessageUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutReviewedJoinRequestsInput = {
@@ -5378,6 +5491,7 @@ export type UserUpdateWithoutJoinRequestsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutJoinRequestsInput = {
@@ -5420,6 +5534,7 @@ export type UserUncheckedUpdateWithoutJoinRequestsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUpsertWithoutReviewedJoinRequestsInput = {
@@ -5473,6 +5588,7 @@ export type UserUpdateWithoutReviewedJoinRequestsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
+  chatMessages?: Prisma.EventMessageUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedJoinRequestsInput = {
@@ -5515,6 +5631,195 @@ export type UserUncheckedUpdateWithoutReviewedJoinRequestsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
   joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
+  chatMessages?: Prisma.EventMessageUncheckedUpdateManyWithoutSenderNestedInput
+}
+
+export type UserCreateWithoutChatMessagesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  imagePublicId?: string | null
+  phone?: string | null
+  dateOfBirth?: Date | string | null
+  bloodGroup?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContact?: string | null
+  bio?: string | null
+  role?: $Enums.SystemRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  ownedEvents?: Prisma.EventCreateNestedManyWithoutOwnerInput
+  createdCategories?: Prisma.EventCategoryCreateNestedManyWithoutCreatedByInput
+  memberships?: Prisma.EventMemberCreateNestedManyWithoutUserInput
+  invitedMembers?: Prisma.EventMemberCreateNestedManyWithoutInvitedByInput
+  createdInvitations?: Prisma.InvitationCreateNestedManyWithoutCreatedByInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  verifiedPayments?: Prisma.PaymentCreateNestedManyWithoutVerifiedByInput
+  expensesPaid?: Prisma.ExpenseCreateNestedManyWithoutPaidByInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  assignedShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutAssignedToInput
+  createdShoppingItems?: Prisma.ShoppingItemCreateNestedManyWithoutCreatedByInput
+  createdPolls?: Prisma.PollCreateNestedManyWithoutCreatedByInput
+  pollVotes?: Prisma.PollVoteCreateNestedManyWithoutUserInput
+  announcements?: Prisma.AnnouncementCreateNestedManyWithoutAuthorInput
+  announcementReads?: Prisma.AnnouncementReadCreateNestedManyWithoutUserInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  createdReminders?: Prisma.EventReminderCreateNestedManyWithoutCreatedByInput
+  joinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutUserInput
+  reviewedJoinRequests?: Prisma.EventJoinRequestCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutChatMessagesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  imagePublicId?: string | null
+  phone?: string | null
+  dateOfBirth?: Date | string | null
+  bloodGroup?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContact?: string | null
+  bio?: string | null
+  role?: $Enums.SystemRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  ownedEvents?: Prisma.EventUncheckedCreateNestedManyWithoutOwnerInput
+  createdCategories?: Prisma.EventCategoryUncheckedCreateNestedManyWithoutCreatedByInput
+  memberships?: Prisma.EventMemberUncheckedCreateNestedManyWithoutUserInput
+  invitedMembers?: Prisma.EventMemberUncheckedCreateNestedManyWithoutInvitedByInput
+  createdInvitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutCreatedByInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  verifiedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutVerifiedByInput
+  expensesPaid?: Prisma.ExpenseUncheckedCreateNestedManyWithoutPaidByInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutAssignedToInput
+  createdShoppingItems?: Prisma.ShoppingItemUncheckedCreateNestedManyWithoutCreatedByInput
+  createdPolls?: Prisma.PollUncheckedCreateNestedManyWithoutCreatedByInput
+  pollVotes?: Prisma.PollVoteUncheckedCreateNestedManyWithoutUserInput
+  announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutAuthorInput
+  announcementReads?: Prisma.AnnouncementReadUncheckedCreateNestedManyWithoutUserInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  createdReminders?: Prisma.EventReminderUncheckedCreateNestedManyWithoutCreatedByInput
+  joinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutUserInput
+  reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutChatMessagesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutChatMessagesInput, Prisma.UserUncheckedCreateWithoutChatMessagesInput>
+}
+
+export type UserUpsertWithoutChatMessagesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutChatMessagesInput, Prisma.UserUncheckedUpdateWithoutChatMessagesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutChatMessagesInput, Prisma.UserUncheckedCreateWithoutChatMessagesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutChatMessagesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutChatMessagesInput, Prisma.UserUncheckedUpdateWithoutChatMessagesInput>
+}
+
+export type UserUpdateWithoutChatMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumSystemRoleFieldUpdateOperationsInput | $Enums.SystemRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  ownedEvents?: Prisma.EventUpdateManyWithoutOwnerNestedInput
+  createdCategories?: Prisma.EventCategoryUpdateManyWithoutCreatedByNestedInput
+  memberships?: Prisma.EventMemberUpdateManyWithoutUserNestedInput
+  invitedMembers?: Prisma.EventMemberUpdateManyWithoutInvitedByNestedInput
+  createdInvitations?: Prisma.InvitationUpdateManyWithoutCreatedByNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  verifiedPayments?: Prisma.PaymentUpdateManyWithoutVerifiedByNestedInput
+  expensesPaid?: Prisma.ExpenseUpdateManyWithoutPaidByNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  assignedShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutAssignedToNestedInput
+  createdShoppingItems?: Prisma.ShoppingItemUpdateManyWithoutCreatedByNestedInput
+  createdPolls?: Prisma.PollUpdateManyWithoutCreatedByNestedInput
+  pollVotes?: Prisma.PollVoteUpdateManyWithoutUserNestedInput
+  announcements?: Prisma.AnnouncementUpdateManyWithoutAuthorNestedInput
+  announcementReads?: Prisma.AnnouncementReadUpdateManyWithoutUserNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  createdReminders?: Prisma.EventReminderUpdateManyWithoutCreatedByNestedInput
+  joinRequests?: Prisma.EventJoinRequestUpdateManyWithoutUserNestedInput
+  reviewedJoinRequests?: Prisma.EventJoinRequestUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutChatMessagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumSystemRoleFieldUpdateOperationsInput | $Enums.SystemRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  ownedEvents?: Prisma.EventUncheckedUpdateManyWithoutOwnerNestedInput
+  createdCategories?: Prisma.EventCategoryUncheckedUpdateManyWithoutCreatedByNestedInput
+  memberships?: Prisma.EventMemberUncheckedUpdateManyWithoutUserNestedInput
+  invitedMembers?: Prisma.EventMemberUncheckedUpdateManyWithoutInvitedByNestedInput
+  createdInvitations?: Prisma.InvitationUncheckedUpdateManyWithoutCreatedByNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  verifiedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutVerifiedByNestedInput
+  expensesPaid?: Prisma.ExpenseUncheckedUpdateManyWithoutPaidByNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutAssignedToNestedInput
+  createdShoppingItems?: Prisma.ShoppingItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdPolls?: Prisma.PollUncheckedUpdateManyWithoutCreatedByNestedInput
+  pollVotes?: Prisma.PollVoteUncheckedUpdateManyWithoutUserNestedInput
+  announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutAuthorNestedInput
+  announcementReads?: Prisma.AnnouncementReadUncheckedUpdateManyWithoutUserNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  createdReminders?: Prisma.EventReminderUncheckedUpdateManyWithoutCreatedByNestedInput
+  joinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutUserNestedInput
+  reviewedJoinRequests?: Prisma.EventJoinRequestUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 
@@ -5547,6 +5852,7 @@ export type UserCountOutputType = {
   createdReminders: number
   joinRequests: number
   reviewedJoinRequests: number
+  chatMessages: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5574,6 +5880,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   createdReminders?: boolean | UserCountOutputTypeCountCreatedRemindersArgs
   joinRequests?: boolean | UserCountOutputTypeCountJoinRequestsArgs
   reviewedJoinRequests?: boolean | UserCountOutputTypeCountReviewedJoinRequestsArgs
+  chatMessages?: boolean | UserCountOutputTypeCountChatMessagesArgs
 }
 
 /**
@@ -5754,6 +6061,13 @@ export type UserCountOutputTypeCountReviewedJoinRequestsArgs<ExtArgs extends run
   where?: Prisma.EventJoinRequestWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountChatMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventMessageWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5796,6 +6110,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdReminders?: boolean | Prisma.User$createdRemindersArgs<ExtArgs>
   joinRequests?: boolean | Prisma.User$joinRequestsArgs<ExtArgs>
   reviewedJoinRequests?: boolean | Prisma.User$reviewedJoinRequestsArgs<ExtArgs>
+  chatMessages?: boolean | Prisma.User$chatMessagesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -5882,6 +6197,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdReminders?: boolean | Prisma.User$createdRemindersArgs<ExtArgs>
   joinRequests?: boolean | Prisma.User$joinRequestsArgs<ExtArgs>
   reviewedJoinRequests?: boolean | Prisma.User$reviewedJoinRequestsArgs<ExtArgs>
+  chatMessages?: boolean | Prisma.User$chatMessagesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -5914,6 +6230,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     createdReminders: Prisma.$EventReminderPayload<ExtArgs>[]
     joinRequests: Prisma.$EventJoinRequestPayload<ExtArgs>[]
     reviewedJoinRequests: Prisma.$EventJoinRequestPayload<ExtArgs>[]
+    chatMessages: Prisma.$EventMessagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6350,6 +6667,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   createdReminders<T extends Prisma.User$createdRemindersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdRemindersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   joinRequests<T extends Prisma.User$joinRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$joinRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventJoinRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewedJoinRequests<T extends Prisma.User$reviewedJoinRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedJoinRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventJoinRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chatMessages<T extends Prisma.User$chatMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7361,6 +7679,30 @@ export type User$reviewedJoinRequestsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.EventJoinRequestScalarFieldEnum | Prisma.EventJoinRequestScalarFieldEnum[]
+}
+
+/**
+ * User.chatMessages
+ */
+export type User$chatMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventMessage
+   */
+  select?: Prisma.EventMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventMessage
+   */
+  omit?: Prisma.EventMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventMessageInclude<ExtArgs> | null
+  where?: Prisma.EventMessageWhereInput
+  orderBy?: Prisma.EventMessageOrderByWithRelationInput | Prisma.EventMessageOrderByWithRelationInput[]
+  cursor?: Prisma.EventMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventMessageScalarFieldEnum | Prisma.EventMessageScalarFieldEnum[]
 }
 
 /**

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { hasEventPermission, requireEventMembership } from "@/lib/permissions";
 import {
@@ -7,7 +8,7 @@ import {
   type MemberItem,
 } from "@/components/events/members-client";
 
-export default async function EventMembersPage({
+async function EventMembersContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
@@ -119,5 +120,23 @@ export default async function EventMembersPage({
       invitations={invitationItems}
       joinRequests={joinRequestItems}
     />
+  );
+}
+
+export default function EventMembersPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center rounded-3xl border border-border bg-[#13151b] text-sm text-zinc-400">
+          Loading members...
+        </div>
+      }
+    >
+      <EventMembersContent params={params} />
+    </Suspense>
   );
 }

@@ -92,23 +92,48 @@ async function WorkspaceLayoutInner({
     );
   }
 
+  const hasChatConfig = event.modules.some((m) => m.moduleKey === "CHAT");
   const enabledModules =
     event.modules.length > 0
-      ? event.modules.filter((m) => m.enabled).map((m) => m.moduleKey)
+      ? [
+          ...event.modules.filter((m) => m.enabled).map((m) => m.moduleKey),
+          ...(!hasChatConfig ? (["CHAT"] as const) : []),
+        ]
       : MODULE_DEFINITIONS.map((m) => m.key);
 
-  const unreadAnnouncements = enabledModules.includes("ANNOUNCEMENTS")
-    ? await prisma.announcement.count({
-        where: {
-          eventId,
-          reads: {
-            none: {
-              userId: session.user.id,
+  const [unreadAnnouncements, unreadChatMessages] = await Promise.all([
+    enabledModules.includes("ANNOUNCEMENTS")
+      ? prisma.announcement.count({
+          where: {
+            eventId,
+            reads: {
+              none: {
+                userId: session.user.id,
+              },
             },
           },
-        },
-      })
-    : 0;
+        })
+      : Promise.resolve(0),
+    enabledModules.includes("CHAT")
+      ? (async () => {
+          const membershipRow = await prisma.eventMember.findUnique({
+            where: {
+              eventId_userId: { eventId, userId: session.user.id },
+            },
+            select: { lastChatReadAt: true, joinedAt: true },
+          });
+          const since = membershipRow?.lastChatReadAt ?? membershipRow?.joinedAt;
+          return prisma.eventMessage.count({
+            where: {
+              eventId,
+              senderId: { not: session.user.id },
+              deletedAt: null,
+              ...(since ? { createdAt: { gt: since } } : {}),
+            },
+          });
+        })()
+      : Promise.resolve(0),
+  ]);
 
   const canAccessSettings =
     hasEventPermission(member, "event.update") ||
@@ -130,6 +155,7 @@ async function WorkspaceLayoutInner({
       enabledModules={enabledModules}
       canAccessSettings={canAccessSettings}
       unreadAnnouncements={unreadAnnouncements}
+      unreadChatMessages={unreadChatMessages}
     >
       {children}
     </WorkspaceShell>

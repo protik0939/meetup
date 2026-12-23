@@ -40,6 +40,7 @@ export interface WorkspaceNavProps {
   enabledModules: ModuleKey[];
   canAccessSettings: boolean;
   unreadAnnouncements: number;
+  unreadChatMessages: number;
   children: React.ReactNode;
 }
 
@@ -50,11 +51,34 @@ export function WorkspaceShell({
   enabledModules,
   canAccessSettings,
   unreadAnnouncements,
+  unreadChatMessages,
   children,
 }: WorkspaceNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [clearedLocally, setClearedLocally] = React.useState(false);
+  const [lastServerUnread, setLastServerUnread] =
+    React.useState(unreadChatMessages);
+
+  if (lastServerUnread !== unreadChatMessages) {
+    setLastServerUnread(unreadChatMessages);
+    setClearedLocally(false);
+  }
+
+  const chatUnread = clearedLocally ? 0 : unreadChatMessages;
+
+  React.useEffect(() => {
+    const handleChatRead = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ eventId?: string }>).detail;
+      if (detail?.eventId === event.id) {
+        setClearedLocally(true);
+      }
+    };
+    window.addEventListener("meetuplex:chat-read", handleChatRead);
+    return () =>
+      window.removeEventListener("meetuplex:chat-read", handleChatRead);
+  }, [event.id]);
 
   const enabledSet = new Set(enabledModules);
   const navItems = MODULE_DEFINITIONS.filter(
@@ -67,7 +91,9 @@ export function WorkspaceShell({
     badge:
       m.key === "ANNOUNCEMENTS" && unreadAnnouncements > 0
         ? unreadAnnouncements
-        : 0,
+        : m.key === "CHAT" && chatUnread > 0
+          ? chatUnread
+          : 0,
   }));
 
   async function handleSignOut() {
@@ -87,22 +113,23 @@ export function WorkspaceShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            All Events
-          </Link>
-          <div className="flex items-center gap-1.5">
+      <div className="space-y-5">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
             <BrandLogo href="/dashboard" size="sm" />
             <div className="hidden items-center gap-1.5 lg:flex">
               <PwaInstallButton compact />
               <NotificationBell align="left" />
             </div>
           </div>
+
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            All Events
+          </Link>
         </div>
 
         {/* Event Identity Card */}
@@ -164,7 +191,7 @@ export function WorkspaceShell({
                 </span>
                 {item.badge > 0 && (
                   <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-zinc-950">
-                    {item.badge}
+                    {item.badge > 99 ? "99+" : item.badge}
                   </span>
                 )}
               </Link>

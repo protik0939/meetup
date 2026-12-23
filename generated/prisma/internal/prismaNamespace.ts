@@ -422,7 +422,8 @@ export const ModelName = {
   PushSubscription: 'PushSubscription',
   Notification: 'Notification',
   EventReminder: 'EventReminder',
-  EventJoinRequest: 'EventJoinRequest'
+  EventJoinRequest: 'EventJoinRequest',
+  EventMessage: 'EventMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -438,7 +439,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "eventCategory" | "event" | "permission" | "eventRole" | "eventMember" | "invitation" | "eventModule" | "eventCustomField" | "payment" | "expense" | "task" | "shoppingItem" | "poll" | "pollOption" | "pollVote" | "announcement" | "announcementRead" | "activityLog" | "pushSubscription" | "notification" | "eventReminder" | "eventJoinRequest"
+    modelProps: "user" | "session" | "account" | "verification" | "eventCategory" | "event" | "permission" | "eventRole" | "eventMember" | "invitation" | "eventModule" | "eventCustomField" | "payment" | "expense" | "task" | "shoppingItem" | "poll" | "pollOption" | "pollVote" | "announcement" | "announcementRead" | "activityLog" | "pushSubscription" | "notification" | "eventReminder" | "eventJoinRequest" | "eventMessage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2366,6 +2367,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EventMessage: {
+      payload: Prisma.$EventMessagePayload<ExtArgs>
+      fields: Prisma.EventMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EventMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EventMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.EventMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EventMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload>
+        }
+        findMany: {
+          args: Prisma.EventMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload>[]
+        }
+        create: {
+          args: Prisma.EventMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload>
+        }
+        createMany: {
+          args: Prisma.EventMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EventMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.EventMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload>
+        }
+        update: {
+          args: Prisma.EventMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.EventMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EventMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EventMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.EventMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.EventMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventMessage>
+        }
+        groupBy: {
+          args: Prisma.EventMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EventMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventMessageCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2552,6 +2627,7 @@ export const EventMemberScalarFieldEnum = {
   notes: 'notes',
   invitedById: 'invitedById',
   invitationId: 'invitationId',
+  lastChatReadAt: 'lastChatReadAt',
   joinedAt: 'joinedAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2831,6 +2907,22 @@ export const EventJoinRequestScalarFieldEnum = {
 } as const
 
 export type EventJoinRequestScalarFieldEnum = (typeof EventJoinRequestScalarFieldEnum)[keyof typeof EventJoinRequestScalarFieldEnum]
+
+
+export const EventMessageScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  senderId: 'senderId',
+  content: 'content',
+  imageUrl: 'imageUrl',
+  imagePublicId: 'imagePublicId',
+  replyToId: 'replyToId',
+  deletedAt: 'deletedAt',
+  deletedByName: 'deletedByName',
+  createdAt: 'createdAt'
+} as const
+
+export type EventMessageScalarFieldEnum = (typeof EventMessageScalarFieldEnum)[keyof typeof EventMessageScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3328,6 +3420,7 @@ export type GlobalOmitConfig = {
   notification?: Prisma.NotificationOmit
   eventReminder?: Prisma.EventReminderOmit
   eventJoinRequest?: Prisma.EventJoinRequestOmit
+  eventMessage?: Prisma.EventMessageOmit
 }
 
 /* Types for Logging */

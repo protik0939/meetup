@@ -135,7 +135,10 @@ export async function dispatchPendingPushNotifications(limit = 100) {
           icon: "/Logo.png",
           badge: "/Logo.png",
           image: notif.imageUrl ?? undefined,
-          tag: notif.dedupeKey ?? notif.id,
+          tag:
+            notif.type === "CHAT_MESSAGE" && notif.eventId
+              ? `chat:${notif.eventId}`
+              : (notif.dedupeKey ?? notif.id),
         },
       );
 

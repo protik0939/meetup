@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { format, formatDistanceToNow } from "date-fns";
 import {
@@ -32,7 +33,7 @@ import { UserAvatar } from "@/components/ui/avatar";
 import { CountdownBanner } from "@/components/events/countdown-banner";
 import { DynamicIcon } from "@/components/shared/category-icon";
 
-export default async function EventOverviewPage({
+async function EventOverviewContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
@@ -557,5 +558,23 @@ export default async function EventOverviewPage({
         </div>
       </div>
     </div>
+  );
+}
+
+export default function EventOverviewPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center rounded-3xl border border-border bg-[#13151b] text-sm text-zinc-400">
+          Loading event overview...
+        </div>
+      }
+    >
+      <EventOverviewContent params={params} />
+    </Suspense>
   );
 }

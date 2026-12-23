@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { format, formatDistanceToNow } from "date-fns";
 import { Activity } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -13,7 +14,7 @@ import {
 import { UserAvatar } from "@/components/ui/avatar";
 import { ModuleDisabledCard } from "@/components/events/module-disabled-card";
 
-export default async function EventActivityPage({
+async function EventActivityContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
@@ -108,5 +109,23 @@ export default async function EventActivityPage({
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function EventActivityPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center rounded-3xl border border-border bg-[#13151b] text-sm text-zinc-400">
+          Loading activity feed...
+        </div>
+      }
+    >
+      <EventActivityContent params={params} />
+    </Suspense>
   );
 }

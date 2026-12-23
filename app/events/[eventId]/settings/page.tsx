@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +12,7 @@ import {
   type EventReminderRecord,
 } from "@/components/events/settings-client";
 
-export default async function EventSettingsPage({
+async function EventSettingsContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
@@ -58,9 +59,13 @@ export default async function EventSettingsPage({
 
   if (!event) return null;
 
+  const hasChatConfig = event.modules.some((m) => m.moduleKey === "CHAT");
   const enabledModules =
     event.modules.length > 0
-      ? event.modules.filter((m) => m.enabled).map((m) => m.moduleKey)
+      ? [
+          ...event.modules.filter((m) => m.enabled).map((m) => m.moduleKey),
+          ...(!hasChatConfig ? (["CHAT"] as const) : []),
+        ]
       : MODULE_DEFINITIONS.map((m) => m.key);
 
   const customFields: CustomFieldRecord[] = event.customFields.map((f) => ({
@@ -106,5 +111,23 @@ export default async function EventSettingsPage({
       canManageModules={canManageModules}
       canDeleteEvent={canDeleteEvent}
     />
+  );
+}
+
+export default function EventSettingsPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center rounded-3xl border border-border bg-[#13151b] text-sm text-zinc-400">
+          Loading event settings...
+        </div>
+      }
+    >
+      <EventSettingsContent params={params} />
+    </Suspense>
   );
 }

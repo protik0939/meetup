@@ -30,12 +30,20 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
     defaultOrder: 1,
   },
   {
+    key: ModuleKey.CHAT,
+    label: "Chat",
+    slug: "chat",
+    description: "Real-time group chat with image sharing, replies, and online presence.",
+    icon: "MessageSquare",
+    defaultOrder: 2,
+  },
+  {
     key: ModuleKey.FINANCE,
     label: "Finance",
     slug: "finance",
     description: "Contributions, receipt verification, expenses, and automatic cost splitting.",
     icon: "Wallet",
-    defaultOrder: 2,
+    defaultOrder: 3,
   },
   {
     key: ModuleKey.TASKS,
@@ -43,7 +51,7 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
     slug: "tasks",
     description: "Task boards, assignees, priorities, deadlines, and progress tracking.",
     icon: "CheckSquare",
-    defaultOrder: 3,
+    defaultOrder: 4,
   },
   {
     key: ModuleKey.SHOPPING,
@@ -51,7 +59,7 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
     slug: "shopping",
     description: "Shopping lists, item assignments, estimated vs actual costs, and purchase tracking.",
     icon: "ShoppingBag",
-    defaultOrder: 4,
+    defaultOrder: 5,
   },
   {
     key: ModuleKey.POLLS,
@@ -59,7 +67,7 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
     slug: "polls",
     description: "Single & multi-choice group voting with deadlines and live results.",
     icon: "BarChart3",
-    defaultOrder: 5,
+    defaultOrder: 6,
   },
   {
     key: ModuleKey.ANNOUNCEMENTS,
@@ -67,7 +75,7 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
     slug: "announcements",
     description: "Pinned notices, event updates, and read/unread tracking.",
     icon: "Megaphone",
-    defaultOrder: 6,
+    defaultOrder: 7,
   },
   {
     key: ModuleKey.ACTIVITY,
@@ -75,7 +83,7 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
     slug: "activity",
     description: "Complete audit trail of all actions performed across the event.",
     icon: "Activity",
-    defaultOrder: 7,
+    defaultOrder: 8,
   },
 ];
 
@@ -95,6 +103,7 @@ export const DEFAULT_CATEGORY_TEMPLATES: Array<{
     defaultModules: [
       ModuleKey.DASHBOARD,
       ModuleKey.MEMBERS,
+      ModuleKey.CHAT,
       ModuleKey.FINANCE,
       ModuleKey.SHOPPING,
       ModuleKey.TASKS,
@@ -115,6 +124,7 @@ export const DEFAULT_CATEGORY_TEMPLATES: Array<{
     defaultModules: [
       ModuleKey.DASHBOARD,
       ModuleKey.MEMBERS,
+      ModuleKey.CHAT,
       ModuleKey.FINANCE,
       ModuleKey.SHOPPING,
       ModuleKey.POLLS,
@@ -134,6 +144,7 @@ export const DEFAULT_CATEGORY_TEMPLATES: Array<{
     defaultModules: [
       ModuleKey.DASHBOARD,
       ModuleKey.MEMBERS,
+      ModuleKey.CHAT,
       ModuleKey.FINANCE,
       ModuleKey.TASKS,
       ModuleKey.SHOPPING,
@@ -171,6 +182,7 @@ export const DEFAULT_CATEGORY_TEMPLATES: Array<{
     defaultModules: [
       ModuleKey.DASHBOARD,
       ModuleKey.MEMBERS,
+      ModuleKey.CHAT,
       ModuleKey.FINANCE,
       ModuleKey.TASKS,
       ModuleKey.POLLS,
@@ -190,6 +202,7 @@ export const DEFAULT_CATEGORY_TEMPLATES: Array<{
     defaultModules: [
       ModuleKey.DASHBOARD,
       ModuleKey.MEMBERS,
+      ModuleKey.CHAT,
       ModuleKey.FINANCE,
       ModuleKey.POLLS,
       ModuleKey.ANNOUNCEMENTS,
@@ -207,6 +220,7 @@ export const DEFAULT_CATEGORY_TEMPLATES: Array<{
     defaultModules: [
       ModuleKey.DASHBOARD,
       ModuleKey.MEMBERS,
+      ModuleKey.CHAT,
       ModuleKey.FINANCE,
       ModuleKey.TASKS,
       ModuleKey.ANNOUNCEMENTS,
@@ -225,6 +239,7 @@ export const DEFAULT_CATEGORY_TEMPLATES: Array<{
     defaultModules: [
       ModuleKey.DASHBOARD,
       ModuleKey.MEMBERS,
+      ModuleKey.CHAT,
       ModuleKey.FINANCE,
       ModuleKey.TASKS,
       ModuleKey.SHOPPING,
@@ -245,6 +260,7 @@ export const DEFAULT_CATEGORY_TEMPLATES: Array<{
     defaultModules: [
       ModuleKey.DASHBOARD,
       ModuleKey.MEMBERS,
+      ModuleKey.CHAT,
       ModuleKey.FINANCE,
       ModuleKey.TASKS,
       ModuleKey.ANNOUNCEMENTS,

@@ -35,6 +35,7 @@ export type EventMemberMinAggregateOutputType = {
   notes: string | null
   invitedById: string | null
   invitationId: string | null
+  lastChatReadAt: Date | null
   joinedAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +51,7 @@ export type EventMemberMaxAggregateOutputType = {
   notes: string | null
   invitedById: string | null
   invitationId: string | null
+  lastChatReadAt: Date | null
   joinedAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +68,7 @@ export type EventMemberCountAggregateOutputType = {
   notes: number
   invitedById: number
   invitationId: number
+  lastChatReadAt: number
   joinedAt: number
   updatedAt: number
   _all: number
@@ -83,6 +86,7 @@ export type EventMemberMinAggregateInputType = {
   notes?: true
   invitedById?: true
   invitationId?: true
+  lastChatReadAt?: true
   joinedAt?: true
   updatedAt?: true
 }
@@ -98,6 +102,7 @@ export type EventMemberMaxAggregateInputType = {
   notes?: true
   invitedById?: true
   invitationId?: true
+  lastChatReadAt?: true
   joinedAt?: true
   updatedAt?: true
 }
@@ -114,6 +119,7 @@ export type EventMemberCountAggregateInputType = {
   notes?: true
   invitedById?: true
   invitationId?: true
+  lastChatReadAt?: true
   joinedAt?: true
   updatedAt?: true
   _all?: true
@@ -203,6 +209,7 @@ export type EventMemberGroupByOutputType = {
   notes: string | null
   invitedById: string | null
   invitationId: string | null
+  lastChatReadAt: Date | null
   joinedAt: Date
   updatedAt: Date
   _count: EventMemberCountAggregateOutputType | null
@@ -240,6 +247,7 @@ export type EventMemberWhereInput = {
   notes?: Prisma.StringNullableFilter<"EventMember"> | string | null
   invitedById?: Prisma.StringNullableFilter<"EventMember"> | string | null
   invitationId?: Prisma.StringNullableFilter<"EventMember"> | string | null
+  lastChatReadAt?: Prisma.DateTimeNullableFilter<"EventMember"> | Date | string | null
   joinedAt?: Prisma.DateTimeFilter<"EventMember"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EventMember"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -262,6 +270,7 @@ export type EventMemberOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   invitedById?: Prisma.SortOrderInput | Prisma.SortOrder
   invitationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastChatReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   event?: Prisma.EventOrderByWithRelationInput
@@ -288,6 +297,7 @@ export type EventMemberWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"EventMember"> | string | null
   invitedById?: Prisma.StringNullableFilter<"EventMember"> | string | null
   invitationId?: Prisma.StringNullableFilter<"EventMember"> | string | null
+  lastChatReadAt?: Prisma.DateTimeNullableFilter<"EventMember"> | Date | string | null
   joinedAt?: Prisma.DateTimeFilter<"EventMember"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EventMember"> | Date | string
   event?: Prisma.XOR<Prisma.EventScalarRelationFilter, Prisma.EventWhereInput>
@@ -310,6 +320,7 @@ export type EventMemberOrderByWithAggregationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   invitedById?: Prisma.SortOrderInput | Prisma.SortOrder
   invitationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastChatReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EventMemberCountOrderByAggregateInput
@@ -332,6 +343,7 @@ export type EventMemberScalarWhereWithAggregatesInput = {
   notes?: Prisma.StringNullableWithAggregatesFilter<"EventMember"> | string | null
   invitedById?: Prisma.StringNullableWithAggregatesFilter<"EventMember"> | string | null
   invitationId?: Prisma.StringNullableWithAggregatesFilter<"EventMember"> | string | null
+  lastChatReadAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EventMember"> | Date | string | null
   joinedAt?: Prisma.DateTimeWithAggregatesFilter<"EventMember"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EventMember"> | Date | string
 }
@@ -343,6 +355,7 @@ export type EventMemberCreateInput = {
   rsvpStatus?: $Enums.RsvpStatus
   nickname?: string | null
   notes?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutMembersInput
@@ -365,6 +378,7 @@ export type EventMemberUncheckedCreateInput = {
   notes?: string | null
   invitedById?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
@@ -377,6 +391,7 @@ export type EventMemberUpdateInput = {
   rsvpStatus?: Prisma.EnumRsvpStatusFieldUpdateOperationsInput | $Enums.RsvpStatus
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutMembersNestedInput
@@ -399,6 +414,7 @@ export type EventMemberUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
@@ -416,6 +432,7 @@ export type EventMemberCreateManyInput = {
   notes?: string | null
   invitedById?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -427,6 +444,7 @@ export type EventMemberUpdateManyMutationInput = {
   rsvpStatus?: Prisma.EnumRsvpStatusFieldUpdateOperationsInput | $Enums.RsvpStatus
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -443,6 +461,7 @@ export type EventMemberUncheckedUpdateManyInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -482,6 +501,7 @@ export type EventMemberCountOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   invitedById?: Prisma.SortOrder
   invitationId?: Prisma.SortOrder
+  lastChatReadAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -497,6 +517,7 @@ export type EventMemberMaxOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   invitedById?: Prisma.SortOrder
   invitationId?: Prisma.SortOrder
+  lastChatReadAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -512,6 +533,7 @@ export type EventMemberMinOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   invitedById?: Prisma.SortOrder
   invitationId?: Prisma.SortOrder
+  lastChatReadAt?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -765,6 +787,7 @@ export type EventMemberCreateWithoutUserInput = {
   rsvpStatus?: $Enums.RsvpStatus
   nickname?: string | null
   notes?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutMembersInput
@@ -785,6 +808,7 @@ export type EventMemberUncheckedCreateWithoutUserInput = {
   notes?: string | null
   invitedById?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
@@ -807,6 +831,7 @@ export type EventMemberCreateWithoutInvitedByInput = {
   rsvpStatus?: $Enums.RsvpStatus
   nickname?: string | null
   notes?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutMembersInput
@@ -827,6 +852,7 @@ export type EventMemberUncheckedCreateWithoutInvitedByInput = {
   nickname?: string | null
   notes?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
@@ -873,6 +899,7 @@ export type EventMemberScalarWhereInput = {
   notes?: Prisma.StringNullableFilter<"EventMember"> | string | null
   invitedById?: Prisma.StringNullableFilter<"EventMember"> | string | null
   invitationId?: Prisma.StringNullableFilter<"EventMember"> | string | null
+  lastChatReadAt?: Prisma.DateTimeNullableFilter<"EventMember"> | Date | string | null
   joinedAt?: Prisma.DateTimeFilter<"EventMember"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EventMember"> | Date | string
 }
@@ -900,6 +927,7 @@ export type EventMemberCreateWithoutEventInput = {
   rsvpStatus?: $Enums.RsvpStatus
   nickname?: string | null
   notes?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
@@ -920,6 +948,7 @@ export type EventMemberUncheckedCreateWithoutEventInput = {
   notes?: string | null
   invitedById?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
@@ -958,6 +987,7 @@ export type EventMemberCreateWithoutCustomRoleInput = {
   rsvpStatus?: $Enums.RsvpStatus
   nickname?: string | null
   notes?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutMembersInput
@@ -978,6 +1008,7 @@ export type EventMemberUncheckedCreateWithoutCustomRoleInput = {
   notes?: string | null
   invitedById?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
@@ -1016,6 +1047,7 @@ export type EventMemberCreateWithoutInvitationInput = {
   rsvpStatus?: $Enums.RsvpStatus
   nickname?: string | null
   notes?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutMembersInput
@@ -1036,6 +1068,7 @@ export type EventMemberUncheckedCreateWithoutInvitationInput = {
   nickname?: string | null
   notes?: string | null
   invitedById?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutMemberInput
@@ -1074,6 +1107,7 @@ export type EventMemberCreateWithoutPaymentsInput = {
   rsvpStatus?: $Enums.RsvpStatus
   nickname?: string | null
   notes?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
   event: Prisma.EventCreateNestedOneWithoutMembersInput
@@ -1095,6 +1129,7 @@ export type EventMemberUncheckedCreateWithoutPaymentsInput = {
   notes?: string | null
   invitedById?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1122,6 +1157,7 @@ export type EventMemberUpdateWithoutPaymentsInput = {
   rsvpStatus?: Prisma.EnumRsvpStatusFieldUpdateOperationsInput | $Enums.RsvpStatus
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutMembersNestedInput
@@ -1143,6 +1179,7 @@ export type EventMemberUncheckedUpdateWithoutPaymentsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1158,6 +1195,7 @@ export type EventMemberCreateManyUserInput = {
   notes?: string | null
   invitedById?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1173,6 +1211,7 @@ export type EventMemberCreateManyInvitedByInput = {
   nickname?: string | null
   notes?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1184,6 +1223,7 @@ export type EventMemberUpdateWithoutUserInput = {
   rsvpStatus?: Prisma.EnumRsvpStatusFieldUpdateOperationsInput | $Enums.RsvpStatus
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutMembersNestedInput
@@ -1204,6 +1244,7 @@ export type EventMemberUncheckedUpdateWithoutUserInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
@@ -1220,6 +1261,7 @@ export type EventMemberUncheckedUpdateManyWithoutUserInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1231,6 +1273,7 @@ export type EventMemberUpdateWithoutInvitedByInput = {
   rsvpStatus?: Prisma.EnumRsvpStatusFieldUpdateOperationsInput | $Enums.RsvpStatus
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutMembersNestedInput
@@ -1251,6 +1294,7 @@ export type EventMemberUncheckedUpdateWithoutInvitedByInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
@@ -1267,6 +1311,7 @@ export type EventMemberUncheckedUpdateManyWithoutInvitedByInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1282,6 +1327,7 @@ export type EventMemberCreateManyEventInput = {
   notes?: string | null
   invitedById?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1293,6 +1339,7 @@ export type EventMemberUpdateWithoutEventInput = {
   rsvpStatus?: Prisma.EnumRsvpStatusFieldUpdateOperationsInput | $Enums.RsvpStatus
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
@@ -1313,6 +1360,7 @@ export type EventMemberUncheckedUpdateWithoutEventInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
@@ -1329,6 +1377,7 @@ export type EventMemberUncheckedUpdateManyWithoutEventInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1344,6 +1393,7 @@ export type EventMemberCreateManyCustomRoleInput = {
   notes?: string | null
   invitedById?: string | null
   invitationId?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1355,6 +1405,7 @@ export type EventMemberUpdateWithoutCustomRoleInput = {
   rsvpStatus?: Prisma.EnumRsvpStatusFieldUpdateOperationsInput | $Enums.RsvpStatus
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutMembersNestedInput
@@ -1375,6 +1426,7 @@ export type EventMemberUncheckedUpdateWithoutCustomRoleInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
@@ -1391,6 +1443,7 @@ export type EventMemberUncheckedUpdateManyWithoutCustomRoleInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1406,6 +1459,7 @@ export type EventMemberCreateManyInvitationInput = {
   nickname?: string | null
   notes?: string | null
   invitedById?: string | null
+  lastChatReadAt?: Date | string | null
   joinedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1417,6 +1471,7 @@ export type EventMemberUpdateWithoutInvitationInput = {
   rsvpStatus?: Prisma.EnumRsvpStatusFieldUpdateOperationsInput | $Enums.RsvpStatus
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneRequiredWithoutMembersNestedInput
@@ -1437,6 +1492,7 @@ export type EventMemberUncheckedUpdateWithoutInvitationInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutMemberNestedInput
@@ -1453,6 +1509,7 @@ export type EventMemberUncheckedUpdateManyWithoutInvitationInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastChatReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1500,6 +1557,7 @@ export type EventMemberSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   notes?: boolean
   invitedById?: boolean
   invitationId?: boolean
+  lastChatReadAt?: boolean
   joinedAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -1523,6 +1581,7 @@ export type EventMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   notes?: boolean
   invitedById?: boolean
   invitationId?: boolean
+  lastChatReadAt?: boolean
   joinedAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -1544,6 +1603,7 @@ export type EventMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   notes?: boolean
   invitedById?: boolean
   invitationId?: boolean
+  lastChatReadAt?: boolean
   joinedAt?: boolean
   updatedAt?: boolean
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
@@ -1565,11 +1625,12 @@ export type EventMemberSelectScalar = {
   notes?: boolean
   invitedById?: boolean
   invitationId?: boolean
+  lastChatReadAt?: boolean
   joinedAt?: boolean
   updatedAt?: boolean
 }
 
-export type EventMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "userId" | "role" | "customRoleId" | "permissions" | "rsvpStatus" | "nickname" | "notes" | "invitedById" | "invitationId" | "joinedAt" | "updatedAt", ExtArgs["result"]["eventMember"]>
+export type EventMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "userId" | "role" | "customRoleId" | "permissions" | "rsvpStatus" | "nickname" | "notes" | "invitedById" | "invitationId" | "lastChatReadAt" | "joinedAt" | "updatedAt", ExtArgs["result"]["eventMember"]>
 export type EventMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1616,6 +1677,7 @@ export type $EventMemberPayload<ExtArgs extends runtime.Types.Extensions.Interna
     notes: string | null
     invitedById: string | null
     invitationId: string | null
+    lastChatReadAt: Date | null
     joinedAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["eventMember"]>
@@ -2058,6 +2120,7 @@ export interface EventMemberFieldRefs {
   readonly notes: Prisma.FieldRef<"EventMember", 'String'>
   readonly invitedById: Prisma.FieldRef<"EventMember", 'String'>
   readonly invitationId: Prisma.FieldRef<"EventMember", 'String'>
+  readonly lastChatReadAt: Prisma.FieldRef<"EventMember", 'DateTime'>
   readonly joinedAt: Prisma.FieldRef<"EventMember", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EventMember", 'DateTime'>
 }
