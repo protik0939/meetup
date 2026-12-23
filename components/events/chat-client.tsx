@@ -12,6 +12,8 @@ import { format } from "date-fns";
 import {
   ArrowDown,
   Ban,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   ExternalLink,
   ImagePlus,
@@ -53,6 +55,13 @@ interface PresenceMember {
   name: string;
 }
 
+interface AttachedImage {
+  url: string;
+  publicId: string;
+}
+
+const MAX_CHAT_IMAGES = 10;
+
 export function ChatClient({
   eventId,
   eventTitle,
@@ -77,9 +86,14 @@ export function ChatClient({
     React.useState<ChatMessageItem[]>(initialMessages);
   const [inputText, setInputText] = React.useState("");
   const [replyTo, setReplyTo] = React.useState<ChatMessageItem | null>(null);
-  const [imageUrl, setImageUrl] = React.useState("");
-  const [imagePublicId, setImagePublicId] = React.useState("");
+  const [attachedImages, setAttachedImages] = React.useState<AttachedImage[]>(
+    [],
+  );
   const [uploadingImage, setUploadingImage] = React.useState(false);
+  const [uploadProgress, setUploadProgress] = React.useState<{
+    done: number;
+    total: number;
+  } | null>(null);
   const [sending, setSending] = React.useState(false);
   const [locationModalOpen, setLocationModalOpen] = React.useState(false);
   const [sharingLocationPin, setSharingLocationPin] = React.useState(false);
@@ -88,7 +102,10 @@ export function ChatClient({
   );
   const [confirmDeleteMsg, setConfirmDeleteMsg] =
     React.useState<ChatMessageItem | null>(null);
-  const [lightboxUrl, setLightboxUrl] = React.useState<string | null>(null);
+  const [lightbox, setLightbox] = React.useState<{
+    urls: string[];
+    index: number;
+  } | null>(null);
   const [showUnreadBanner, setShowUnreadBanner] = React.useState(
     initialUnreadCount > 0,
   );
@@ -288,6 +305,7 @@ export function ChatClient({
                     ...m,
                     content: "",
                     imageUrl: null,
+                    imageUrls: [],
                     deletedAt,
                     deletedByName: payload.deletedByName ?? m.senderName,
                   }
@@ -410,8 +428,8 @@ export function ChatClient({
   }
 
   async function handleImagePick(e: React.ChangeEvent<HTMLInputElement>) {
-    const rawFile = e.target.files?.[0];
-    if (!rawFile) return;
+    const fileList = e.target.files;
+    if (!fileList || fileList.length === 0) return;
 
     if (!navigator.onLine) {
       toast.error("Image uploads require an internet connection.");
@@ -419,39 +437,95 @@ export function ChatClient({
       return;
     }
 
+    const remainingSlots = MAX_CHAT_IMAGES - attachedImages.length;
+    if (remainingSlots <= 0) {
+      toast.error(`You can attach up to ${MAX_CHAT_IMAGES} images per message.`);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    const selectedFiles = Array.from(fileList);
+    if (selectedFiles.length > remainingSlots) {
+      toast.info(
+        `Maximum ${MAX_CHAT_IMAGES} images per message — uploading first ${remainingSlots}.`,
+      );
+    }
+    const filesToUpload = selectedFiles.slice(0, remainingSlots);
+
     setUploadingImage(true);
+    setUploadProgress({ done: 0, total: filesToUpload.length });
+
+    let totalOrig = 0;
+    let totalComp = 0;
+    let succeeded = 0;
+    let failed = 0;
+    const uploaded: AttachedImage[] = [];
+
     try {
-      const { file, originalBytes, compressedBytes, format: fmt } =
-        await compressImageClientSide(rawFile, "cover");
+      // Process in batches of 3 for speed without overwhelming mobile memory
+      const BATCH_SIZE = 3;
+      for (let i = 0; i < filesToUpload.length; i += BATCH_SIZE) {
+        const batch = filesToUpload.slice(i, i + BATCH_SIZE);
+        await Promise.all(
+          batch.map(async (rawFile) => {
+            try {
+              const { file, originalBytes, compressedBytes } =
+                await compressImageClientSide(rawFile, "cover");
 
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("purpose", "chat");
-      fd.append("eventId", eventId);
+              const fd = new FormData();
+              fd.append("file", file);
+              fd.append("purpose", "chat");
+              fd.append("eventId", eventId);
 
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: fd,
-      });
-      const data = (await res.json()) as {
-        url?: string;
-        publicId?: string;
-        error?: string;
-      };
-      if (!res.ok || !data.url) {
-        toast.error(data.error ?? "Failed to upload image");
-        return;
+              const res = await fetch("/api/upload", {
+                method: "POST",
+                body: fd,
+              });
+              const data = (await res.json()) as {
+                url?: string;
+                publicId?: string;
+                error?: string;
+              };
+              if (!res.ok || !data.url) {
+                failed += 1;
+                return;
+              }
+              totalOrig += originalBytes;
+              totalComp += compressedBytes;
+              succeeded += 1;
+              uploaded.push({
+                url: data.url,
+                publicId: data.publicId ?? "",
+              });
+            } catch {
+              failed += 1;
+            } finally {
+              setUploadProgress((prev) =>
+                prev ? { ...prev, done: prev.done + 1 } : null,
+              );
+            }
+          }),
+        );
       }
 
-      setImageUrl(data.url);
-      setImagePublicId(data.publicId ?? "");
-      toast.success(
-        `Attached ${fmt.toUpperCase()} (${formatFileSize(originalBytes)} → ${formatFileSize(compressedBytes)})`,
-      );
-    } catch {
-      toast.error("Could not compress or upload image.");
+      if (uploaded.length > 0) {
+        setAttachedImages((prev) =>
+          [...prev, ...uploaded].slice(0, MAX_CHAT_IMAGES),
+        );
+        toast.success(
+          succeeded === 1
+            ? `Attached 1 image (${formatFileSize(totalOrig)} → ${formatFileSize(totalComp)})`
+            : `Attached ${succeeded} images (${formatFileSize(totalOrig)} → ${formatFileSize(totalComp)})`,
+        );
+      }
+      if (failed > 0) {
+        toast.error(
+          `${failed} image${failed === 1 ? "" : "s"} failed to upload.`,
+        );
+      }
     } finally {
       setUploadingImage(false);
+      setUploadProgress(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   }
@@ -461,14 +535,19 @@ export function ChatClient({
     if (sending || uploadingImage) return;
 
     const cleanText = inputText.trim();
-    if (!cleanText && !imageUrl) return;
+    if (!cleanText && attachedImages.length === 0) return;
 
     setSending(true);
     emitTypingStop();
+    const imageUrls = attachedImages.map((img) => img.url);
+    const imagePublicIds = attachedImages.map((img) => img.publicId);
+
     const payload = {
       content: cleanText,
-      imageUrl: imageUrl || "",
-      imagePublicId: imagePublicId || "",
+      imageUrl: imageUrls[0] || "",
+      imagePublicId: imagePublicIds[0] || "",
+      imageUrls,
+      imagePublicIds,
       replyToId: replyTo?.id || "",
     };
 
@@ -481,7 +560,8 @@ export function ChatClient({
       senderImage: currentUser.image,
       senderRole: currentRole,
       content: cleanText,
-      imageUrl: imageUrl || null,
+      imageUrl: imageUrls[0] || null,
+      imageUrls,
       deletedAt: null,
       deletedByName: null,
       replyTo: replyTo
@@ -490,6 +570,12 @@ export function ChatClient({
             senderName: replyTo.senderName,
             content: replyTo.content,
             imageUrl: replyTo.imageUrl,
+            imageCount:
+              replyTo.imageUrls?.length > 0
+                ? replyTo.imageUrls.length
+                : replyTo.imageUrl
+                  ? 1
+                  : 0,
             deletedAt: replyTo.deletedAt,
           }
         : null,
@@ -500,8 +586,7 @@ export function ChatClient({
     // Instant optimistic append & scroll to bottom
     setMessages((prev) => [...prev, optimisticMsg]);
     setInputText("");
-    setImageUrl("");
-    setImagePublicId("");
+    setAttachedImages([]);
     setReplyTo(null);
     setNewWhileScrolledUp(0);
     setShowUnreadBanner(false);
@@ -580,6 +665,7 @@ export function ChatClient({
       senderRole: currentRole,
       content: cleanText,
       imageUrl: null,
+      imageUrls: [],
       deletedAt: null,
       deletedByName: null,
       replyTo: null,
@@ -688,6 +774,7 @@ export function ChatClient({
               ...m,
               content: "",
               imageUrl: null,
+              imageUrls: [],
               deletedAt: optimisticDeletedAt,
               deletedByName: currentUser.name,
             }
@@ -723,6 +810,7 @@ export function ChatClient({
                 ...m,
                 content: "",
                 imageUrl: null,
+                imageUrls: [],
                 deletedAt,
                 deletedByName,
               }
@@ -939,25 +1027,70 @@ export function ChatClient({
                         <p className="line-clamp-1 opacity-85">
                           {msg.replyTo.deletedAt
                             ? "Message was deleted"
-                            : msg.replyTo.content || "📷 Image"}
+                            : msg.replyTo.content ||
+                              (msg.replyTo.imageCount > 1
+                                ? `📷 ${msg.replyTo.imageCount} images`
+                                : "📷 Image")}
                         </p>
                       </div>
                     )}
 
-                    {msg.imageUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setLightboxUrl(msg.imageUrl)}
-                        className="mb-1.5 block overflow-hidden rounded-xl border border-black/15 cursor-pointer"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={msg.imageUrl}
-                          alt="Chat attachment"
-                          className="max-h-64 w-auto max-w-full object-cover transition-transform hover:scale-[1.02]"
-                        />
-                      </button>
-                    )}
+                    {(() => {
+                      const msgImages =
+                        msg.imageUrls && msg.imageUrls.length > 0
+                          ? msg.imageUrls
+                          : msg.imageUrl
+                            ? [msg.imageUrl]
+                            : [];
+                      if (msgImages.length === 0) return null;
+
+                      if (msgImages.length === 1) {
+                        return (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLightbox({ urls: msgImages, index: 0 })
+                            }
+                            className="mb-1.5 block overflow-hidden rounded-xl border border-black/15 cursor-pointer"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={msgImages[0]}
+                              alt="Chat attachment"
+                              className="max-h-64 w-auto max-w-full object-cover transition-transform hover:scale-[1.02]"
+                            />
+                          </button>
+                        );
+                      }
+
+                      return (
+                        <div
+                          className={`mb-1.5 grid gap-1.5 ${
+                            msgImages.length === 2
+                              ? "grid-cols-2"
+                              : "grid-cols-2 sm:grid-cols-3"
+                          }`}
+                        >
+                          {msgImages.map((url, idx) => (
+                            <button
+                              key={`${msg.id}-img-${idx}`}
+                              type="button"
+                              onClick={() =>
+                                setLightbox({ urls: msgImages, index: idx })
+                              }
+                              className="group/img relative aspect-square overflow-hidden rounded-xl border border-black/15 bg-black/20 cursor-pointer"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={url}
+                                alt={`Chat attachment ${idx + 1}`}
+                                className="h-full w-full object-cover transition-transform group-hover/img:scale-105"
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })()}
 
                     {msg.content &&
                       (() => {
@@ -1142,43 +1275,83 @@ export function ChatClient({
         </div>
       )}
 
-      {/* Reply / Image Preview Strip */}
-      {(replyTo || imageUrl) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-[#0f1116] px-4 py-2">
-          <div className="flex items-center gap-3 overflow-hidden">
-            {replyTo && (
+      {/* Reply / Multi-Image Preview Strip */}
+      {(replyTo || attachedImages.length > 0 || uploadProgress) && (
+        <div className="space-y-2 border-t border-border bg-[#0f1116] px-4 py-2.5">
+          {replyTo && (
+            <div className="flex items-center justify-between gap-2">
               <div className="min-w-0 border-l-2 border-orange-400 pl-2.5 text-xs">
                 <p className="font-semibold text-orange-300">
                   Replying to {replyTo.senderName}
                 </p>
                 <p className="truncate text-zinc-400">
-                  {replyTo.content || "📷 Image"}
+                  {replyTo.content ||
+                    (replyTo.imageUrls?.length > 1
+                      ? `📷 ${replyTo.imageUrls.length} images`
+                      : "📷 Image")}
                 </p>
               </div>
-            )}
-            {imageUrl && (
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imageUrl}
-                  alt="Attachment preview"
-                  className="h-full w-full object-cover"
-                />
+              <button
+                type="button"
+                onClick={() => setReplyTo(null)}
+                className="rounded-lg p-1 text-zinc-400 hover:bg-secondary hover:text-white cursor-pointer"
+                aria-label="Cancel reply"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
+          {(attachedImages.length > 0 || uploadProgress) && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                <span>
+                  {uploadProgress
+                    ? `Compressing & uploading ${uploadProgress.done}/${uploadProgress.total}...`
+                    : `${attachedImages.length}/${MAX_CHAT_IMAGES} image${attachedImages.length === 1 ? "" : "s"} attached`}
+                </span>
+                {attachedImages.length > 0 && !uploadingImage && (
+                  <button
+                    type="button"
+                    onClick={() => setAttachedImages([])}
+                    className="text-zinc-400 hover:text-red-400 cursor-pointer"
+                  >
+                    Clear all
+                  </button>
+                )}
               </div>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setReplyTo(null);
-              setImageUrl("");
-              setImagePublicId("");
-            }}
-            className="rounded-lg p-1 text-zinc-400 hover:bg-secondary hover:text-white cursor-pointer"
-            aria-label="Clear reply or attachment"
-          >
-            <X className="h-4 w-4" />
-          </button>
+
+              {attachedImages.length > 0 && (
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  {attachedImages.map((img, idx) => (
+                    <div
+                      key={`${img.url}-${idx}`}
+                      className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-[#13151b]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={img.url}
+                        alt={`Attachment ${idx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAttachedImages((prev) =>
+                            prev.filter((_, i) => i !== idx),
+                          )
+                        }
+                        aria-label={`Remove image ${idx + 1}`}
+                        className="absolute right-0.5 top-0.5 rounded-full bg-black/75 p-0.5 text-zinc-200 hover:bg-red-500 hover:text-white cursor-pointer"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -1190,6 +1363,7 @@ export function ChatClient({
         <input
           ref={fileInputRef}
           type="file"
+          multiple
           accept="image/avif,image/webp,image/jpeg,image/png,image/gif"
           onChange={handleImagePick}
           className="hidden"
@@ -1199,9 +1373,13 @@ export function ChatClient({
           type="button"
           size="icon"
           variant="outline"
-          disabled={uploadingImage || sending}
+          disabled={
+            uploadingImage ||
+            sending ||
+            attachedImages.length >= MAX_CHAT_IMAGES
+          }
           onClick={() => fileInputRef.current?.click()}
-          title="Attach image (auto-compressed to AVIF < 100KB)"
+          title={`Attach up to ${MAX_CHAT_IMAGES} images (auto-compressed to AVIF < 100KB)`}
         >
           {uploadingImage ? (
             <Loader2 className="h-4 w-4 animate-spin text-orange-400" />
@@ -1242,7 +1420,11 @@ export function ChatClient({
         <Button
           type="submit"
           size="icon"
-          disabled={sending || uploadingImage || (!inputText.trim() && !imageUrl)}
+          disabled={
+            sending ||
+            uploadingImage ||
+            (!inputText.trim() && attachedImages.length === 0)
+          }
           title="Send message"
         >
           {sending ? (
@@ -1394,23 +1576,72 @@ export function ChatClient({
         </div>
       )}
 
-      {/* Full-Size Image Lightbox */}
-      {lightboxUrl && (
+      {/* Full-Size Image Lightbox with Multi-Image Carousel */}
+      {lightbox && (
         <div
           className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4 backdrop-blur-xs"
-          onClick={() => setLightboxUrl(null)}
+          onClick={() => setLightbox(null)}
         >
           <button
             type="button"
-            onClick={() => setLightboxUrl(null)}
+            onClick={() => setLightbox(null)}
             className="absolute right-4 top-4 rounded-xl bg-zinc-900/90 p-2 text-zinc-200 hover:bg-zinc-800 cursor-pointer"
             aria-label="Close image preview"
           >
             <X className="h-5 w-5" />
           </button>
+
+          {lightbox.urls.length > 1 && (
+            <>
+              <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-zinc-900/90 px-3 py-1 text-xs font-medium text-zinc-200">
+                {lightbox.index + 1} / {lightbox.urls.length}
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightbox((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          index:
+                            (prev.index - 1 + prev.urls.length) %
+                            prev.urls.length,
+                        }
+                      : null,
+                  );
+                }}
+                aria-label="Previous image"
+                className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-zinc-900/90 p-2.5 text-zinc-100 hover:bg-zinc-800 cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightbox((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          index: (prev.index + 1) % prev.urls.length,
+                        }
+                      : null,
+                  );
+                }}
+                aria-label="Next image"
+                className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-zinc-900/90 p-2.5 text-zinc-100 hover:bg-zinc-800 cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
+          )}
+
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={lightboxUrl}
+            src={lightbox.urls[lightbox.index]}
             alt="Full size preview"
             className="max-h-[88vh] max-w-[92vw] rounded-2xl border border-border object-contain shadow-2xl"
             onClick={(e) => e.stopPropagation()}

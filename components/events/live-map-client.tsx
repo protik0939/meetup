@@ -24,21 +24,13 @@ import {
   WifiOff,
 } from "lucide-react";
 import { toast } from "sonner";
-import { notifyLiveLocationStartedAction } from "@/lib/actions/location";
+import {
+  useLiveLocation,
+  type LiveLocationPayload,
+} from "@/components/events/live-location-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/avatar";
-
-export interface LiveLocationPayload {
-  userId: string;
-  name: string;
-  image: string | null;
-  lat: number;
-  lng: number;
-  accuracy: number | null;
-  updatedAt: number;
-  expiresAt: number | null;
-}
 
 const DURATION_OPTIONS = [
   { label: "15 min", minutes: 15 },
@@ -46,22 +38,6 @@ const DURATION_OPTIONS = [
   { label: "1 hour", minutes: 60 },
   { label: "Until I stop", minutes: 0 },
 ] as const;
-
-function haversineMeters(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number,
-): number {
-  const R = 6371000;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
 
 function escapeHtml(input: string): string {
   return input
@@ -107,11 +83,14 @@ export function LiveMapClient({
   ablyEnabled: boolean;
   autoStart: boolean;
 }) {
+  const { activeShare, acquiringGps, startSharing, stopSharing } =
+    useLiveLocation();
+
+  const sharingThisEvent = activeShare?.eventId === eventId;
+
   const [connected, setConnected] = React.useState(false);
-  const [sharing, setSharing] = React.useState(false);
-  const [acquiringGps, setAcquiringGps] = React.useState(false);
   const [durationMinutes, setDurationMinutes] = React.useState<number>(60);
-  const [sharers, setSharers] = React.useState<
+  const [presenceSharers, setPresenceSharers] = React.useState<
     Record<string, LiveLocationPayload>
   >({});
   const [now, setNow] = React.useState(() => Date.now());
@@ -127,22 +106,16 @@ export function LiveMapClient({
     >
   >(new Map());
   const hasAutoFittedRef = React.useRef(false);
-
-  const channelRef = React.useRef<RealtimeChannel | null>(null);
-  const watchIdRef = React.useRef<number | null>(null);
-  const expiryTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const wakeLockRef = React.useRef<{ release: () => Promise<void> } | null>(
-    null,
-  );
-  const enteredPresenceRef = React.useRef(false);
-  const lastPublishRef = React.useRef<{
-    time: number;
-    lat: number;
-    lng: number;
-  } | null>(null);
   const autoStartTriggeredRef = React.useRef(false);
+
+  // Merge presence map with local active share so own pin renders immediately on return
+  const sharers = React.useMemo(() => {
+    const merged: Record<string, LiveLocationPayload> = { ...presenceSharers };
+    if (sharingThisEvent && activeShare?.myLocation) {
+      merged[currentUser.id] = activeShare.myLocation;
+    }
+    return merged;
+  }, [presenceSharers, sharingThisEvent, activeShare, currentUser.id]);
 
   // Tick every 5s so "Updated Xs ago" and remaining timer stay fresh
   React.useEffect(() => {
@@ -150,7 +123,7 @@ export function LiveMapClient({
     return () => clearInterval(id);
   }, []);
 
-  // Initialize Leaflet map client-side
+  // Initialize Leaflet map client-side (OpenStreetMap free tiles + dark CSS filter)
   React.useEffect(() => {
     let cancelled = false;
     let mapInstance: LeafletNS.Map | null = null;
@@ -162,7 +135,7 @@ export function LiveMapClient({
       leafletRef.current = L;
 
       mapInstance = L.map(mapContainerRef.current, {
-        center: [23.8103, 90.4125], // default center before first GPS fix
+        center: [23.8103, 90.4125],
         zoom: 12,
         zoomControl: true,
         attributionControl: true,
@@ -188,7 +161,7 @@ export function LiveMapClient({
     };
   }, []);
 
-  // Connect Ably Presence channel for live locations
+  // Viewer-only Ably Presence connection for this event's map (never leaves publisher presence on unmount!)
   React.useEffect(() => {
     if (!ablyEnabled) return;
 
@@ -209,7 +182,6 @@ export function LiveMapClient({
 
       const ch = realtime.channels.get(`event:${eventId}:location`);
       channel = ch;
-      channelRef.current = ch;
 
       const syncPresence = async () => {
         if (disposed || ch.state !== "attached") return;
@@ -239,7 +211,7 @@ export function LiveMapClient({
               };
             }
           }
-          setSharers(next);
+          setPresenceSharers(next);
         } catch {
           // ignore presence sync errors during disconnect
         }
@@ -273,227 +245,47 @@ export function LiveMapClient({
     return () => {
       disposed = true;
       clearTimeout(connectTimer);
-      channelRef.current = null;
-
-      if (!client) return;
-      const realtime = client;
-      const ch = channel;
-
-      const closeClient = () => {
-        try {
-          if (
-            realtime.connection.state !== "closed" &&
-            realtime.connection.state !== "closing"
-          ) {
-            realtime.close();
-          }
-        } catch {
-          // ignore close errors
-        }
-      };
-
       try {
-        ch?.presence.unsubscribe();
-        if (ch && ch.state === "attached" && enteredPresenceRef.current) {
-          enteredPresenceRef.current = false;
-          void ch.presence
-            .leave()
-            .catch(() => undefined)
-            .finally(closeClient);
-        } else {
-          closeClient();
+        channel?.presence.unsubscribe();
+        if (
+          client &&
+          client.connection.state !== "closed" &&
+          client.connection.state !== "closing"
+        ) {
+          client.close();
         }
       } catch {
-        closeClient();
+        // ignore close errors
       }
     };
   }, [ablyEnabled, eventId, currentUser.id]);
 
-  // Stop sharing helper
-  const stopSharing = React.useCallback((reason?: string) => {
-    if (watchIdRef.current !== null && typeof navigator !== "undefined") {
-      navigator.geolocation.clearWatch(watchIdRef.current);
-      watchIdRef.current = null;
-    }
-    if (expiryTimerRef.current) {
-      clearTimeout(expiryTimerRef.current);
-      expiryTimerRef.current = null;
-    }
-    if (wakeLockRef.current) {
-      void wakeLockRef.current.release().catch(() => undefined);
-      wakeLockRef.current = null;
-    }
-    lastPublishRef.current = null;
-    setAcquiringGps(false);
-    setSharing(false);
-
-    if (channelRef.current && enteredPresenceRef.current) {
-      enteredPresenceRef.current = false;
-      void channelRef.current.presence.leave().catch(() => undefined);
-    }
-
-    setSharers((prev) => {
-      if (!(currentUser.id in prev)) return prev;
-      const next = { ...prev };
-      delete next[currentUser.id];
-      return next;
-    });
-
-    if (reason) {
-      toast.info(reason);
-    }
-  }, [currentUser.id]);
-
-  // Cleanup GPS watch & wake lock on unmount
-  React.useEffect(() => {
-    return () => {
-      if (watchIdRef.current !== null && typeof navigator !== "undefined") {
-        navigator.geolocation.clearWatch(watchIdRef.current);
-      }
-      if (expiryTimerRef.current) {
-        clearTimeout(expiryTimerRef.current);
-      }
-      if (wakeLockRef.current) {
-        void wakeLockRef.current.release().catch(() => undefined);
-      }
-    };
-  }, []);
-
-  // Start sharing GPS
-  const startSharing = React.useCallback(async () => {
+  const handleStartSharing = React.useCallback(() => {
     if (!ablyEnabled) {
       toast.error("Live location requires Ably realtime configuration.");
       return;
     }
-    if (!connected || !channelRef.current) {
-      toast.error("Still connecting to live map. Please try again in a moment.");
-      return;
-    }
-    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-      toast.error("Your browser does not support GPS geolocation.");
-      return;
-    }
-
-    setAcquiringGps(true);
-    const expiresAt =
-      durationMinutes > 0 ? Date.now() + durationMinutes * 60 * 1000 : null;
-
-    // Best-effort Screen Wake Lock so mobile browsers keep streaming GPS
-    try {
-      const navWithWake = navigator as Navigator & {
-        wakeLock?: {
-          request: (type: "screen") => Promise<{ release: () => Promise<void> }>;
-        };
-      };
-      if (navWithWake.wakeLock) {
-        wakeLockRef.current = await navWithWake.wakeLock.request("screen");
-      }
-    } catch {
-      // wake lock optional
-    }
-
-    if (expiryTimerRef.current) clearTimeout(expiryTimerRef.current);
-    if (expiresAt) {
-      expiryTimerRef.current = setTimeout(() => {
-        stopSharing("Live location sharing ended (timer reached).");
-      }, durationMinutes * 60 * 1000);
-    }
-
-    watchIdRef.current = navigator.geolocation.watchPosition(
-      (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const accuracy = Number.isFinite(pos.coords.accuracy)
-          ? Math.round(pos.coords.accuracy)
-          : null;
-        const nowMs = Date.now();
-
-        const last = lastPublishRef.current;
-        const shouldPublish =
-          !last ||
-          nowMs - last.time >= 5000 ||
-          haversineMeters(last.lat, last.lng, lat, lng) >= 15;
-
-        if (!shouldPublish) return;
-        lastPublishRef.current = { time: nowMs, lat, lng };
-
-        const payload: LiveLocationPayload = {
-          userId: currentUser.id,
-          name: currentUser.name,
-          image: currentUser.image,
-          lat,
-          lng,
-          accuracy,
-          updatedAt: nowMs,
-          expiresAt,
-        };
-
-        const ch = channelRef.current;
-        if (ch && ch.state === "attached") {
-          if (!enteredPresenceRef.current) {
-            enteredPresenceRef.current = true;
-            void ch.presence.enter(payload).catch(() => undefined);
-            void notifyLiveLocationStartedAction(eventId, durationMinutes).catch(
-              () => undefined,
-            );
-            toast.success("Sharing your live location");
-          } else {
-            void ch.presence.update(payload).catch(() => undefined);
-          }
-        }
-
-        setAcquiringGps(false);
-        setSharing(true);
-        setSharers((prev) => ({ ...prev, [currentUser.id]: payload }));
-
-        // Center map on user's first fix
-        if (!last && mapRef.current) {
-          mapRef.current.flyTo([lat, lng], 16, { duration: 0.8 });
-        }
-      },
-      (err) => {
-        setAcquiringGps(false);
-        if (err.code === err.PERMISSION_DENIED) {
-          stopSharing();
-          toast.error(
-            "Location permission denied. Please allow location access in your browser settings.",
-          );
-        } else if (err.code === err.POSITION_UNAVAILABLE) {
-          toast.error("GPS signal unavailable. Move to an open area and retry.");
-        } else {
-          toast.error("Timed out getting GPS location. Trying again...");
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 5000,
-        timeout: 15000,
-      },
-    );
-  }, [
-    ablyEnabled,
-    connected,
-    eventId,
-    durationMinutes,
-    currentUser.id,
-    currentUser.name,
-    currentUser.image,
-    stopSharing,
-  ]);
+    void startSharing({
+      eventId,
+      eventTitle,
+      user: currentUser,
+      durationMinutes,
+    });
+  }, [ablyEnabled, startSharing, eventId, eventTitle, currentUser, durationMinutes]);
 
   // Auto-start if navigated from Chat with ?autostart=1
   React.useEffect(() => {
     if (
       autoStart &&
-      connected &&
-      !sharing &&
+      ablyEnabled &&
+      !sharingThisEvent &&
       !acquiringGps &&
       !autoStartTriggeredRef.current
     ) {
       autoStartTriggeredRef.current = true;
-      void startSharing();
+      handleStartSharing();
     }
-  }, [autoStart, connected, sharing, acquiringGps, startSharing]);
+  }, [autoStart, ablyEnabled, sharingThisEvent, acquiringGps, handleStartSharing]);
 
   // Sync Leaflet markers & accuracy circles whenever sharers update
   React.useEffect(() => {
@@ -503,7 +295,6 @@ export function LiveMapClient({
 
     const currentIds = new Set(Object.keys(sharers));
 
-    // Remove markers for users who stopped sharing
     for (const [uid, entry] of markersRef.current.entries()) {
       if (!currentIds.has(uid)) {
         entry.marker.remove();
@@ -512,7 +303,6 @@ export function LiveMapClient({
       }
     }
 
-    // Add or update active markers
     const points: [number, number][] = [];
     for (const sharer of Object.values(sharers)) {
       points.push([sharer.lat, sharer.lng]);
@@ -579,7 +369,6 @@ export function LiveMapClient({
       }
     }
 
-    // Auto-fit once when first sharers appear
     if (points.length > 0 && !hasAutoFittedRef.current) {
       hasAutoFittedRef.current = true;
       if (points.length === 1) {
@@ -671,7 +460,7 @@ export function LiveMapClient({
 
       {/* Active Sharing Controls Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#12141b] px-4 py-2.5 sm:px-6">
-        {sharing ? (
+        {sharingThisEvent ? (
           <>
             <div className="flex items-center gap-2 text-xs text-emerald-300">
               <Radio className="h-4 w-4 animate-pulse text-emerald-400" />
@@ -684,7 +473,7 @@ export function LiveMapClient({
                 </span>
               )}
               <span className="hidden text-zinc-400 sm:inline">
-                • Keep tab open for continuous GPS updates
+                • Keeps sharing as you switch tabs in Meetuplex
               </span>
             </div>
             <Button
@@ -722,8 +511,8 @@ export function LiveMapClient({
             <Button
               type="button"
               size="sm"
-              disabled={acquiringGps || !connected}
-              onClick={startSharing}
+              disabled={acquiringGps || !ablyEnabled}
+              onClick={handleStartSharing}
             >
               {acquiringGps ? (
                 <>

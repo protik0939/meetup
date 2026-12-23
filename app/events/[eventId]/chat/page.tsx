@@ -48,6 +48,7 @@ async function EventChatContent({
             id: true,
             content: true,
             imageUrl: true,
+            imageUrls: true,
             deletedAt: true,
             sender: { select: { name: true } },
           },
@@ -86,30 +87,41 @@ async function EventChatContent({
 
   const initialMessages: SerializedChatMessage[] = rawMessages
     .reverse()
-    .map((m) => ({
-      id: m.id,
-      eventId: m.eventId,
-      senderId: m.senderId,
-      senderName: m.sender.name,
-      senderImage: m.sender.image,
-      senderRole: roleByUser.get(m.senderId) ?? "MEMBER",
-      content: m.content,
-      imageUrl: m.imageUrl,
-      deletedAt: m.deletedAt ? m.deletedAt.toISOString() : null,
-      deletedByName: m.deletedByName ?? null,
-      replyTo: m.replyTo
-        ? {
-            id: m.replyTo.id,
-            senderName: m.replyTo.sender.name,
-            content: m.replyTo.content,
-            imageUrl: m.replyTo.imageUrl,
-            deletedAt: m.replyTo.deletedAt
-              ? m.replyTo.deletedAt.toISOString()
-              : null,
-          }
-        : null,
-      createdAt: m.createdAt.toISOString(),
-    }));
+    .map((m) => {
+      const imgs =
+        m.imageUrls.length > 0 ? m.imageUrls : m.imageUrl ? [m.imageUrl] : [];
+      return {
+        id: m.id,
+        eventId: m.eventId,
+        senderId: m.senderId,
+        senderName: m.sender.name,
+        senderImage: m.sender.image,
+        senderRole: roleByUser.get(m.senderId) ?? "MEMBER",
+        content: m.content,
+        imageUrl: imgs[0] ?? null,
+        imageUrls: imgs,
+        deletedAt: m.deletedAt ? m.deletedAt.toISOString() : null,
+        deletedByName: m.deletedByName ?? null,
+        replyTo: m.replyTo
+          ? {
+              id: m.replyTo.id,
+              senderName: m.replyTo.sender.name,
+              content: m.replyTo.content,
+              imageUrl: m.replyTo.imageUrl,
+              imageCount:
+                m.replyTo.imageUrls.length > 0
+                  ? m.replyTo.imageUrls.length
+                  : m.replyTo.imageUrl
+                    ? 1
+                    : 0,
+              deletedAt: m.replyTo.deletedAt
+                ? m.replyTo.deletedAt.toISOString()
+                : null,
+            }
+          : null,
+        createdAt: m.createdAt.toISOString(),
+      };
+    });
 
   const firstUnreadMsg =
     initialUnreadCount > 0

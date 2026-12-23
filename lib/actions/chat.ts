@@ -26,6 +26,7 @@ export interface SerializedChatMessage {
   senderRole: EventRoleType;
   content: string;
   imageUrl: string | null;
+  imageUrls: string[];
   deletedAt: string | null;
   deletedByName: string | null;
   replyTo: {
@@ -33,6 +34,7 @@ export interface SerializedChatMessage {
     senderName: string;
     content: string;
     imageUrl: string | null;
+    imageCount: number;
     deletedAt: string | null;
   } | null;
   createdAt: string;
@@ -43,11 +45,24 @@ const sendChatMessageSchema = z
     content: z.string().trim().max(2000).optional().default(""),
     imageUrl: z.string().trim().url().optional().or(z.literal("")),
     imagePublicId: z.string().trim().optional().or(z.literal("")),
+    imageUrls: z
+      .array(z.string().trim().url())
+      .max(10, "You can attach up to 10 images per message.")
+      .optional()
+      .default([]),
+    imagePublicIds: z
+      .array(z.string().trim())
+      .max(10)
+      .optional()
+      .default([]),
     replyToId: z.string().trim().optional().or(z.literal("")),
   })
-  .refine((val) => Boolean(val.content || val.imageUrl), {
-    message: "Enter a message or attach an image.",
-  });
+  .refine(
+    (val) => Boolean(val.content || val.imageUrl || val.imageUrls.length > 0),
+    {
+      message: "Enter a message or attach at least one image.",
+    },
+  );
 
 const CHAT_PUSH_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes per user per event
 
@@ -72,7 +87,27 @@ export async function sendChatMessageAction(
       };
     }
 
-    const { content, imageUrl, imagePublicId, replyToId } = parsed.data;
+    const {
+      content,
+      imageUrl,
+      imagePublicId,
+      imageUrls: rawUrls,
+      imagePublicIds: rawPublicIds,
+      replyToId,
+    } = parsed.data;
+
+    const normalizedUrls =
+      rawUrls.length > 0
+        ? rawUrls.slice(0, 10)
+        : imageUrl
+          ? [imageUrl]
+          : [];
+    const normalizedPublicIds =
+      rawPublicIds.length > 0
+        ? rawPublicIds.slice(0, 10)
+        : imagePublicId
+          ? [imagePublicId]
+          : [];
 
     let validReplyToId: string | null = null;
     if (replyToId) {
@@ -89,8 +124,10 @@ export async function sendChatMessageAction(
           eventId,
           senderId: session.user.id,
           content: content || "",
-          imageUrl: imageUrl || null,
-          imagePublicId: imagePublicId || null,
+          imageUrl: normalizedUrls[0] ?? null,
+          imagePublicId: normalizedPublicIds[0] ?? null,
+          imageUrls: normalizedUrls,
+          imagePublicIds: normalizedPublicIds,
           replyToId: validReplyToId,
         },
         include: {
@@ -100,6 +137,7 @@ export async function sendChatMessageAction(
               id: true,
               content: true,
               imageUrl: true,
+              imageUrls: true,
               deletedAt: true,
               sender: { select: { name: true } },
             },
@@ -112,6 +150,13 @@ export async function sendChatMessageAction(
       }),
     ]);
 
+    const finalImages =
+      created.imageUrls.length > 0
+        ? created.imageUrls
+        : created.imageUrl
+          ? [created.imageUrl]
+          : [];
+
     const serialized: SerializedChatMessage = {
       id: created.id,
       eventId: created.eventId,
@@ -120,7 +165,8 @@ export async function sendChatMessageAction(
       senderImage: created.sender.image,
       senderRole: member.role,
       content: created.content,
-      imageUrl: created.imageUrl,
+      imageUrl: finalImages[0] ?? null,
+      imageUrls: finalImages,
       deletedAt: null,
       deletedByName: null,
       replyTo: created.replyTo
@@ -129,6 +175,12 @@ export async function sendChatMessageAction(
             senderName: created.replyTo.sender.name,
             content: created.replyTo.content,
             imageUrl: created.replyTo.imageUrl,
+            imageCount:
+              created.replyTo.imageUrls.length > 0
+                ? created.replyTo.imageUrls.length
+                : created.replyTo.imageUrl
+                  ? 1
+                  : 0,
             deletedAt: created.replyTo.deletedAt
               ? created.replyTo.deletedAt.toISOString()
               : null,
@@ -185,7 +237,9 @@ export async function sendChatMessageAction(
 
         const preview = serialized.content
           ? serialized.content.slice(0, 120)
-          : "Sent an image 📷";
+          : serialized.imageUrls.length > 1
+            ? `Sent ${serialized.imageUrls.length} images 📷`
+            : "Sent an image 📷";
 
         await queueNotifications(
           recipients.map((uid) => ({
@@ -263,6 +317,8 @@ export async function deleteChatMessageAction(
         content: "",
         imageUrl: null,
         imagePublicId: null,
+        imageUrls: [],
+        imagePublicIds: [],
       },
     });
 

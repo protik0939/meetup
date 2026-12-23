@@ -2916,6 +2916,8 @@ export const EventMessageScalarFieldEnum = {
   content: 'content',
   imageUrl: 'imageUrl',
   imagePublicId: 'imagePublicId',
+  imageUrls: 'imageUrls',
+  imagePublicIds: 'imagePublicIds',
   replyToId: 'replyToId',
   deletedAt: 'deletedAt',
   deletedByName: 'deletedByName',

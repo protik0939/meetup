@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { PwaSplashScreen } from "@/components/pwa/pwa-splash-screen";
+import { LiveLocationProvider } from "@/components/events/live-location-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -106,7 +107,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <PwaSplashScreen />
-        <PwaProvider>{children}</PwaProvider>
+        <PwaProvider>
+          <LiveLocationProvider>{children}</LiveLocationProvider>
+        </PwaProvider>
         <Toaster
           theme="dark"
           position="bottom-right"

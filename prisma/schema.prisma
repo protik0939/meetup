@@ -689,20 +689,22 @@ model EventJoinRequest {
 }
 
 model EventMessage {
-  id            String         @id @default(cuid())
-  eventId       String
-  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  senderId      String
-  sender        User           @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-  content       String         @default("")
-  imageUrl      String?
-  imagePublicId String?
-  replyToId     String?
-  replyTo       EventMessage?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
-  replies       EventMessage[] @relation("MessageReplies")
-  deletedAt     DateTime?
-  deletedByName String?
-  createdAt     DateTime       @default(now())
+  id             String         @id @default(cuid())
+  eventId        String
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User           @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  content        String         @default("")
+  imageUrl       String?
+  imagePublicId  String?
+  imageUrls      String[]       @default([])
+  imagePublicIds String[]       @default([])
+  replyToId      String?
+  replyTo        EventMessage?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies        EventMessage[] @relation("MessageReplies")
+  deletedAt      DateTime?
+  deletedByName  String?
+  createdAt      DateTime       @default(now())
 
   @@index([eventId, createdAt])
   @@index([senderId])
