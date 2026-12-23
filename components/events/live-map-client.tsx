@@ -24,6 +24,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { toast } from "sonner";
+import { notifyLiveLocationStartedAction } from "@/lib/actions/location";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/avatar";
@@ -432,6 +433,9 @@ export function LiveMapClient({
           if (!enteredPresenceRef.current) {
             enteredPresenceRef.current = true;
             void ch.presence.enter(payload).catch(() => undefined);
+            void notifyLiveLocationStartedAction(eventId, durationMinutes).catch(
+              () => undefined,
+            );
             toast.success("Sharing your live location");
           } else {
             void ch.presence.update(payload).catch(() => undefined);
@@ -469,6 +473,7 @@ export function LiveMapClient({
   }, [
     ablyEnabled,
     connected,
+    eventId,
     durationMinutes,
     currentUser.id,
     currentUser.name,
