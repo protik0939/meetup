@@ -49,6 +49,7 @@ function escapeHtml(input: string): string {
 }
 
 function formatAgo(timestamp: number, now: number): string {
+  if (now === 0) return "just now";
   const diffSec = Math.max(0, Math.floor((now - timestamp) / 1000));
   if (diffSec < 5) return "just now";
   if (diffSec < 60) return `${diffSec}s ago`;
@@ -58,7 +59,7 @@ function formatAgo(timestamp: number, now: number): string {
 }
 
 function formatRemaining(expiresAt: number | null, now: number): string | null {
-  if (!expiresAt) return null;
+  if (!expiresAt || now === 0) return null;
   const diffMs = expiresAt - now;
   if (diffMs <= 0) return "expiring...";
   const mins = Math.ceil(diffMs / 60000);
@@ -93,7 +94,7 @@ export function LiveMapClient({
   const [presenceSharers, setPresenceSharers] = React.useState<
     Record<string, LiveLocationPayload>
   >({});
-  const [now, setNow] = React.useState(() => Date.now());
+  const [now, setNow] = React.useState(0);
   const [mapReady, setMapReady] = React.useState(false);
 
   const mapContainerRef = React.useRef<HTMLDivElement>(null);
@@ -119,8 +120,12 @@ export function LiveMapClient({
 
   // Tick every 5s so "Updated Xs ago" and remaining timer stay fresh
   React.useEffect(() => {
+    const init = setTimeout(() => setNow(Date.now()), 0);
     const id = setInterval(() => setNow(Date.now()), 5000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(init);
+      clearInterval(id);
+    };
   }, []);
 
   // Initialize Leaflet map client-side (OpenStreetMap free tiles + dark CSS filter)

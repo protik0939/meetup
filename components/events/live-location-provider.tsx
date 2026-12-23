@@ -73,7 +73,7 @@ function haversineMeters(
 }
 
 function formatRemainingShort(expiresAt: number | null, now: number): string | null {
-  if (!expiresAt) return null;
+  if (!expiresAt || now === 0) return null;
   const diffMs = expiresAt - now;
   if (diffMs <= 0) return "expiring";
   const mins = Math.ceil(diffMs / 60000);
@@ -81,16 +81,54 @@ function formatRemainingShort(expiresAt: number | null, now: number): string | n
   return `${Math.floor(mins / 60)}h ${mins % 60}m`;
 }
 
+function LiveLocationBanner({
+  activeShare,
+  now,
+  onStop,
+}: {
+  activeShare: ActiveLocationShare;
+  now: number;
+  onStop: (reason?: string) => void;
+}) {
+  const pathname = usePathname();
+  if (pathname === `/events/${activeShare.eventId}/map`) return null;
+  const remainingText = formatRemainingShort(activeShare.expiresAt, now);
+
+  return (
+    <div className="fixed left-1/2 top-3 z-[60] flex max-w-[94vw] -translate-x-1/2 items-center gap-2 rounded-full border border-emerald-500/40 bg-[#0f1116]/95 px-3 py-1.5 text-xs text-emerald-200 shadow-2xl backdrop-blur-md">
+      <Radio className="h-3.5 w-3.5 shrink-0 animate-pulse text-emerald-400" />
+      <span className="truncate font-medium">
+        Live in {activeShare.eventTitle}
+        {remainingText ? ` • ${remainingText}` : ""}
+      </span>
+      <Link
+        href={`/events/${activeShare.eventId}/map`}
+        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/30"
+      >
+        <MapPin className="h-3 w-3" />
+        Map
+      </Link>
+      <button
+        type="button"
+        onClick={() => onStop("Stopped sharing your live location.")}
+        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-red-300 transition-colors hover:bg-red-500/30 cursor-pointer"
+      >
+        <Square className="h-2.5 w-2.5 fill-current" />
+        Stop
+      </button>
+    </div>
+  );
+}
+
 export function LiveLocationProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
   const [activeShare, setActiveShare] =
     React.useState<ActiveLocationShare | null>(null);
   const [acquiringGps, setAcquiringGps] = React.useState(false);
-  const [now, setNow] = React.useState(() => Date.now());
+  const [now, setNow] = React.useState(0);
 
   const clientRef = React.useRef<PubSubClient | null>(null);
   const channelRef = React.useRef<RealtimeChannel | null>(null);
@@ -113,8 +151,12 @@ export function LiveLocationProvider({
   // Tick timer only while actively sharing with an expiry
   React.useEffect(() => {
     if (!activeShare?.expiresAt) return;
+    const init = setTimeout(() => setNow(Date.now()), 0);
     const id = setInterval(() => setNow(Date.now()), 15000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(init);
+      clearInterval(id);
+    };
   }, [activeShare?.expiresAt]);
 
   const stopSharing = React.useCallback((reason?: string) => {
@@ -307,6 +349,7 @@ export function LiveLocationProvider({
           publishIfAttached(payload);
 
           setAcquiringGps(false);
+          setNow(nowMs);
           setActiveShare({
             eventId,
             eventTitle,
@@ -338,12 +381,6 @@ export function LiveLocationProvider({
     [stopSharing],
   );
 
-  const isOnActiveMapPage =
-    activeShare !== null && pathname === `/events/${activeShare.eventId}/map`;
-  const remainingText = activeShare
-    ? formatRemainingShort(activeShare.expiresAt, now)
-    : null;
-
   return (
     <LiveLocationContext.Provider
       value={{
@@ -356,29 +393,14 @@ export function LiveLocationProvider({
       {children}
 
       {/* Floating Banner when sharing live location while browsing other pages */}
-      {activeShare && !isOnActiveMapPage && (
-        <div className="fixed left-1/2 top-3 z-[60] flex max-w-[94vw] -translate-x-1/2 items-center gap-2 rounded-full border border-emerald-500/40 bg-[#0f1116]/95 px-3 py-1.5 text-xs text-emerald-200 shadow-2xl backdrop-blur-md">
-          <Radio className="h-3.5 w-3.5 shrink-0 animate-pulse text-emerald-400" />
-          <span className="truncate font-medium">
-            Live in {activeShare.eventTitle}
-            {remainingText ? ` • ${remainingText}` : ""}
-          </span>
-          <Link
-            href={`/events/${activeShare.eventId}/map`}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/30"
-          >
-            <MapPin className="h-3 w-3" />
-            Map
-          </Link>
-          <button
-            type="button"
-            onClick={() => stopSharing("Stopped sharing your live location.")}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-red-300 transition-colors hover:bg-red-500/30 cursor-pointer"
-          >
-            <Square className="h-2.5 w-2.5 fill-current" />
-            Stop
-          </button>
-        </div>
+      {activeShare && (
+        <React.Suspense fallback={null}>
+          <LiveLocationBanner
+            activeShare={activeShare}
+            now={now}
+            onStop={stopSharing}
+          />
+        </React.Suspense>
       )}
     </LiveLocationContext.Provider>
   );
