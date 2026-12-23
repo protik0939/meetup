@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
+import { PwaSplashScreen } from "@/components/pwa/pwa-splash-screen";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -104,6 +105,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <PwaSplashScreen />
         <PwaProvider>{children}</PwaProvider>
         <Toaster
           theme="dark"

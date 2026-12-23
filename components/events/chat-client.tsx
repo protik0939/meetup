@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   createClient,
   type PubSubClient,
@@ -11,9 +13,13 @@ import {
   ArrowDown,
   Ban,
   Clock,
+  ExternalLink,
   ImagePlus,
   Loader2,
+  MapPin,
   MessageSquare,
+  Navigation,
+  Radio,
   Reply,
   Send,
   Trash2,
@@ -66,6 +72,7 @@ export function ChatClient({
   initialUnreadCount: number;
   ablyEnabled: boolean;
 }) {
+  const router = useRouter();
   const [messages, setMessages] =
     React.useState<ChatMessageItem[]>(initialMessages);
   const [inputText, setInputText] = React.useState("");
@@ -74,6 +81,8 @@ export function ChatClient({
   const [imagePublicId, setImagePublicId] = React.useState("");
   const [uploadingImage, setUploadingImage] = React.useState(false);
   const [sending, setSending] = React.useState(false);
+  const [locationModalOpen, setLocationModalOpen] = React.useState(false);
+  const [sharingLocationPin, setSharingLocationPin] = React.useState(false);
   const [deletingIds, setDeletingIds] = React.useState<Record<string, boolean>>(
     {},
   );
@@ -550,6 +559,119 @@ export function ChatClient({
     }
   }
 
+  async function sendQuickTextMessage(cleanText: string): Promise<boolean> {
+    if (sending) return false;
+    setSending(true);
+    emitTypingStop();
+    const payload = {
+      content: cleanText,
+      imageUrl: "",
+      imagePublicId: "",
+      replyToId: "",
+    };
+
+    const tempId = `temp-${Date.now()}`;
+    const optimisticMsg: ChatMessageItem = {
+      id: tempId,
+      eventId,
+      senderId: currentUser.id,
+      senderName: currentUser.name,
+      senderImage: currentUser.image,
+      senderRole: currentRole,
+      content: cleanText,
+      imageUrl: null,
+      deletedAt: null,
+      deletedByName: null,
+      replyTo: null,
+      createdAt: new Date().toISOString(),
+      pendingOffline: !navigator.onLine,
+    };
+
+    setMessages((prev) => [...prev, optimisticMsg]);
+    isNearBottomRef.current = true;
+    requestAnimationFrame(() => {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    const savedRef: { current: SerializedChatMessage | null } = { current: null };
+    const res = await runOfflineCapableAction({
+      onlineAction: async () => {
+        const actionRes = await sendChatMessageAction(eventId, payload);
+        if (actionRes.ok && actionRes.data) {
+          savedRef.current = actionRes.data;
+        }
+        return actionRes;
+      },
+      offline: {
+        type: "chat.send",
+        eventId,
+        payload,
+        label: "Share location in chat",
+      },
+    });
+
+    setSending(false);
+
+    if (!res.ok) {
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      toast.error(res.error);
+      return false;
+    }
+
+    if (res.queuedOffline) {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === tempId ? { ...m, pendingOffline: true } : m,
+        ),
+      );
+      toast.info("Location saved offline — will send when online.");
+    } else if (savedRef.current) {
+      const confirmed = savedRef.current;
+      setMessages((prev) => {
+        const alreadyExists = prev.some((m) => m.id === confirmed.id);
+        if (alreadyExists) return prev.filter((m) => m.id !== tempId);
+        return prev.map((m) => (m.id === tempId ? confirmed : m));
+      });
+    }
+    return true;
+  }
+
+  async function handleStartLiveLocation() {
+    setLocationModalOpen(false);
+    await sendQuickTextMessage(
+      `📍 Live Location: Started sharing live location on the Live Map`,
+    );
+    router.push(`/events/${eventId}/map?autostart=1`);
+  }
+
+  function handleSendCurrentPin() {
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      toast.error("Your browser does not support GPS geolocation.");
+      return;
+    }
+    setSharingLocationPin(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        setSharingLocationPin(false);
+        setLocationModalOpen(false);
+        await sendQuickTextMessage(
+          `📍 Location Pin: https://www.google.com/maps?q=${lat},${lng}`,
+        );
+      },
+      (err) => {
+        setSharingLocationPin(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          toast.error("Location permission denied.");
+        } else {
+          toast.error("Could not get your current GPS location.");
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+  }
+
   async function handleConfirmDelete() {
     if (!confirmDeleteMsg) return;
     const msgId = confirmDeleteMsg.id;
@@ -632,6 +754,12 @@ export function ChatClient({
         </div>
 
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/events/${eventId}/map`}>
+              <MapPin className="h-3.5 w-3.5 text-orange-400" />
+              <span className="hidden sm:inline">Live Map</span>
+            </Link>
+          </Button>
           {connected ? (
             <Badge variant="success" className="gap-1.5">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
@@ -831,11 +959,111 @@ export function ChatClient({
                       </button>
                     )}
 
-                    {msg.content && (
-                      <p className="whitespace-pre-wrap break-words leading-relaxed">
-                        {msg.content}
-                      </p>
-                    )}
+                    {msg.content &&
+                      (() => {
+                        const isLiveLocation = msg.content.startsWith(
+                          "📍 Live Location:",
+                        );
+                        const pinMatch = msg.content.match(
+                          /^📍 Location Pin:\s*(https:\/\/www\.google\.com\/maps\?q=([-\d.]+),([-\d.]+))/,
+                        );
+
+                        if (isLiveLocation) {
+                          return (
+                            <div
+                              className={`flex flex-col gap-2 rounded-xl border p-2.5 ${
+                                isMine
+                                  ? "border-zinc-950/20 bg-black/15 text-zinc-950"
+                                  : "border-orange-500/30 bg-[#13151b] text-zinc-100"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <div
+                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                                    isMine
+                                      ? "bg-zinc-950/15 text-zinc-950"
+                                      : "bg-emerald-500/15 text-emerald-400"
+                                  }`}
+                                >
+                                  <Radio className="h-4 w-4 animate-pulse" />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold">
+                                    Live Location Sharing
+                                  </p>
+                                  <p className="text-[11px] opacity-80">
+                                    Track live movement on the event map
+                                  </p>
+                                </div>
+                              </div>
+                              <Link
+                                href={`/events/${eventId}/map`}
+                                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                                  isMine
+                                    ? "bg-zinc-950 text-orange-300 hover:bg-zinc-900"
+                                    : "bg-orange-500 text-zinc-950 hover:bg-orange-400"
+                                }`}
+                              >
+                                <MapPin className="h-3.5 w-3.5" />
+                                Open Live Map
+                              </Link>
+                            </div>
+                          );
+                        }
+
+                        if (pinMatch) {
+                          const mapsUrl = pinMatch[1];
+                          const coords = `${Number(pinMatch[2]).toFixed(4)}, ${Number(pinMatch[3]).toFixed(4)}`;
+                          return (
+                            <div
+                              className={`flex flex-col gap-2 rounded-xl border p-2.5 ${
+                                isMine
+                                  ? "border-zinc-950/20 bg-black/15 text-zinc-950"
+                                  : "border-border bg-[#13151b] text-zinc-100"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <div
+                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                                    isMine
+                                      ? "bg-zinc-950/15 text-zinc-950"
+                                      : "bg-orange-500/15 text-orange-400"
+                                  }`}
+                                >
+                                  <MapPin className="h-4 w-4" />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold">
+                                    Shared Location Pin
+                                  </p>
+                                  <p className="font-mono text-[10px] opacity-80">
+                                    {coords}
+                                  </p>
+                                </div>
+                              </div>
+                              <a
+                                href={mapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                                  isMine
+                                    ? "bg-zinc-950 text-orange-300 hover:bg-zinc-900"
+                                    : "bg-orange-500 text-zinc-950 hover:bg-orange-400"
+                                }`}
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                Open in Google Maps
+                              </a>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <p className="whitespace-pre-wrap break-words leading-relaxed">
+                            {msg.content}
+                          </p>
+                        );
+                      })()}
                   </div>
 
                   <div
@@ -982,6 +1210,17 @@ export function ChatClient({
           )}
         </Button>
 
+        <Button
+          type="button"
+          size="icon"
+          variant="outline"
+          disabled={sending || sharingLocationPin}
+          onClick={() => setLocationModalOpen(true)}
+          title="Share live location or GPS pin"
+        >
+          <MapPin className="h-4 w-4 text-orange-400" />
+        </Button>
+
         <input
           type="text"
           value={inputText}
@@ -1013,6 +1252,89 @@ export function ChatClient({
           )}
         </Button>
       </form>
+
+      {/* Share Location Modal */}
+      {locationModalOpen && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          onClick={() => !sharingLocationPin && setLocationModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-border bg-[#14171f] p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
+                  <MapPin className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-white">
+                    Share Location
+                  </h2>
+                  <p className="text-[11px] text-zinc-400">
+                    Visible only to members of {eventTitle}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={sharingLocationPin}
+                onClick={() => setLocationModalOpen(false)}
+                className="rounded-lg p-1 text-zinc-400 hover:bg-secondary hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-2.5">
+              <button
+                type="button"
+                disabled={sending || sharingLocationPin}
+                onClick={handleStartLiveLocation}
+                className="flex w-full items-center gap-3 rounded-xl border border-orange-500/35 bg-orange-500/10 p-3 text-left transition-colors hover:bg-orange-500/15 cursor-pointer"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/20 text-orange-400">
+                  <Navigation className="h-5 w-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-white">
+                    Share Live Location
+                  </p>
+                  <p className="text-xs text-zinc-400">
+                    Announces in chat & opens real-time tracking on Live Map
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                disabled={sending || sharingLocationPin}
+                onClick={handleSendCurrentPin}
+                className="flex w-full items-center gap-3 rounded-xl border border-border bg-[#191c24] p-3 text-left transition-colors hover:border-zinc-600 cursor-pointer"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-zinc-200">
+                  {sharingLocationPin ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-orange-400" />
+                  ) : (
+                    <MapPin className="h-5 w-5 text-orange-400" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-white">
+                    {sharingLocationPin
+                      ? "Getting GPS coordinates..."
+                      : "Send Current Location Pin"}
+                  </p>
+                  <p className="text-xs text-zinc-400">
+                    Drops a one-time Google Maps pin right in chat
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation Modal */}
       {confirmDeleteMsg && (

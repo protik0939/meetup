@@ -60,11 +60,15 @@ async function EventSettingsContent({
   if (!event) return null;
 
   const hasChatConfig = event.modules.some((m) => m.moduleKey === "CHAT");
+  const hasLocationConfig = event.modules.some(
+    (m) => m.moduleKey === "LOCATION",
+  );
   const enabledModules =
     event.modules.length > 0
       ? [
           ...event.modules.filter((m) => m.enabled).map((m) => m.moduleKey),
           ...(!hasChatConfig ? (["CHAT"] as const) : []),
+          ...(!hasLocationConfig ? (["LOCATION"] as const) : []),
         ]
       : MODULE_DEFINITIONS.map((m) => m.key);
 

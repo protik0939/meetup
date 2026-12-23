@@ -15,6 +15,10 @@ export function getEventChatChannelName(eventId: string): string {
   return `event:${eventId}`;
 }
 
+export function getEventLocationChannelName(eventId: string): string {
+  return `event:${eventId}:location`;
+}
+
 export async function createScopedChatTokenRequest(
   eventId: string,
   userId: string,
@@ -30,6 +34,25 @@ export async function createScopedChatTokenRequest(
     ttl: 60 * 60 * 1000, // 1 hour token TTL
     capability: {
       [channelName]: ["subscribe", "presence", "publish"],
+    },
+  });
+}
+
+export async function createScopedLocationTokenRequest(
+  eventId: string,
+  userId: string,
+) {
+  const rest = getAblyRest();
+  if (!rest) {
+    throw new Error("ABLY_API_KEY is not configured on the server.");
+  }
+
+  const channelName = getEventLocationChannelName(eventId);
+  return rest.auth.createTokenRequest({
+    clientId: userId,
+    ttl: 60 * 60 * 1000, // 1 hour token TTL
+    capability: {
+      [channelName]: ["subscribe", "presence"],
     },
   });
 }

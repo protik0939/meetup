@@ -89,3 +89,57 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #383c4b;
 }
+
+/* PWA Launch Splash Screen Animations */
+@keyframes pwa-splash-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(40%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes pwa-splash-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pwa-splash-bar-indicator {
+  animation: pwa-splash-bar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.pwa-splash-ring {
+  animation: pwa-splash-spin 1.8s linear infinite;
+}
+
+/* Visible immediately on first paint only when launched as an installed PWA */
+.pwa-launch-splash {
+  display: none;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  .pwa-launch-splash {
+    display: flex;
+  }
+}
+
+.pwa-launch-splash[data-ios-standalone="true"] {
+  display: flex;
+}
+
+/* Dark-themed OpenStreetMap tile pane (keeps markers & avatars un-inverted) */
+.meetuplex-dark-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
+}
+.meetuplex-dark-map .leaflet-control-attribution {
+  background: rgba(15, 17, 22, 0.82) !important;
+  color: #a1a1aa !important;
+}
+.meetuplex-dark-map .leaflet-control-attribution a {
+  color: #fb923c !important;
+}

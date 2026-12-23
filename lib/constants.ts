@@ -38,12 +38,20 @@ export const MODULE_DEFINITIONS: ModuleDefinition[] = [
     defaultOrder: 2,
   },
   {
+    key: ModuleKey.LOCATION,
+    label: "Live Map",
+    slug: "map",
+    description: "Opt-in real-time GPS location sharing and interactive group map.",
+    icon: "MapPin",
+    defaultOrder: 3,
+  },
+  {
     key: ModuleKey.FINANCE,
     label: "Finance",
     slug: "finance",
     description: "Contributions, receipt verification, expenses, and automatic cost splitting.",
     icon: "Wallet",
-    defaultOrder: 3,
+    defaultOrder: 4,
   },
   {
     key: ModuleKey.TASKS,
